@@ -46,51 +46,59 @@ export function AdminBar({ preview }: { preview?: boolean }) {
   }
 
   return (
-    <div className="bg-black py-2 text-sm text-white max-sm:hidden">
-      <div className="wp-section py-0!">
-        <div className="wp-row flex-row! items-center gap-4!">
-          <Link
-            prefetch={false}
-            href="/admin/"
-            className="font-semibold whitespace-nowrap hover:underline"
-          >
-            Dashboard
-          </Link>
-          <Link
-            prefetch={false}
-            href={`/admin/collections/users/${user.id}/`}
-            className="truncate text-white/70 hover:text-white"
-          >
-            {user.name || user.email}
-          </Link>
-          <div className="ml-auto flex items-center gap-4">
-            {document ? (
-              <Link
-                prefetch={false}
-                href={`/admin/collections/${document.collection}/${document.id}/`}
-                className={linkClassName}
-              >
-                {label.singular} bearbeiten
-              </Link>
-            ) : null}
+    <>
+      {/* Spacer, so the fixed bar does not cover the end of the footer. */}
+      <div aria-hidden className="h-9 max-sm:hidden" />
+      <div
+        role="region"
+        aria-label="Redaktion"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-9 items-center border-t border-white/15 bg-black/90 text-sm text-white backdrop-blur max-sm:hidden"
+      >
+        <div className="wp-section py-0!">
+          <div className="wp-row flex-row! items-center gap-4!">
             <Link
               prefetch={false}
-              href={`/admin/collections/${collection}/create/`}
-              className={linkClassName}
+              href="/admin/"
+              className="font-semibold whitespace-nowrap hover:underline"
             >
-              {label.create}
+              Dashboard
             </Link>
-            {preview ? (
-              <button type="button" onClick={exitPreview} className={linkClassName}>
-                Vorschau beenden
-              </button>
-            ) : null}
-            <Link prefetch={false} href="/admin/logout/" className={linkClassName}>
-              Abmelden
+            <Link
+              prefetch={false}
+              href={`/admin/collections/users/${user.id}/`}
+              className="truncate text-white/70 hover:text-white"
+            >
+              {user.name || user.email}
             </Link>
+            <div className="ml-auto flex items-center gap-4">
+              {document ? (
+                <Link
+                  prefetch={false}
+                  href={`/admin/collections/${document.collection}/${document.id}/`}
+                  className={linkClassName}
+                >
+                  {label.singular} bearbeiten
+                </Link>
+              ) : null}
+              <Link
+                prefetch={false}
+                href={`/admin/collections/${collection}/create/`}
+                className={linkClassName}
+              >
+                {label.create}
+              </Link>
+              {preview ? (
+                <button type="button" onClick={exitPreview} className={linkClassName}>
+                  Vorschau beenden
+                </button>
+              ) : null}
+              <Link prefetch={false} href="/admin/logout/" className={linkClassName}>
+                Abmelden
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
