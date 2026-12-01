@@ -1,101 +1,60 @@
-'use client'
-import {
-  Pagination as PaginationComponent,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination'
-import { cn } from '@/utilities/ui'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import React from 'react'
 
-export const Pagination: React.FC<{
-  className?: string
-  page: number
+import { PAGINATION_SEGMENT, toHref } from '@/utilities/paths'
+import { cn } from '@/utilities/ui'
+
+type Props = {
+  basePath: string
+  currentPage: number
   totalPages: number
-}> = (props) => {
-  const router = useRouter()
+}
 
-  const { className, page, totalPages } = props
-  const hasNextPage = page < totalPages
-  const hasPrevPage = page > 1
+const pageHref = (basePath: string, page: number) =>
+  page <= 1 ? toHref(basePath) : toHref(`${basePath}/${PAGINATION_SEGMENT}/${page}`)
 
-  const hasExtraPrevPages = page - 1 > 1
-  const hasExtraNextPages = page + 1 < totalPages
+/** Numbered pagination with path segments, e.g. /aktuelles/blog/page/2/ */
+export function Pagination({ basePath, currentPage, totalPages }: Props) {
+  if (totalPages <= 1) return null
 
   return (
-    <div className={cn('my-12', className)}>
-      <PaginationComponent>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious
-              disabled={!hasPrevPage}
-              onClick={() => {
-                router.push(`/posts/page/${page - 1}`)
-              }}
-            />
-          </PaginationItem>
+    <nav aria-label="Seitennummerierung" className="flex flex-row flex-wrap items-center gap-2">
+      {currentPage > 1 ? (
+        <Link
+          href={pageHref(basePath, currentPage - 1)}
+          rel="prev"
+          className="wp-link-button px-2 hover:text-primary"
+        >
+          <span aria-hidden>←</span>
+          <span className="sr-only">Vorherige Seite</span>
+        </Link>
+      ) : null}
 
-          {hasExtraPrevPages && (
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
+      {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+        <Link
+          key={page}
+          href={pageHref(basePath, page)}
+          aria-current={page === currentPage ? 'page' : undefined}
+          className={cn(
+            'inline-flex size-10 items-center justify-center rounded-full text-lg font-semibold',
+            page === currentPage ? 'bg-black text-white' : 'hover:text-primary',
           )}
+        >
+          <span className="sr-only">Seite </span>
+          {page}
+        </Link>
+      ))}
 
-          {hasPrevPage && (
-            <PaginationItem>
-              <PaginationLink
-                onClick={() => {
-                  router.push(`/posts/page/${page - 1}`)
-                }}
-              >
-                {page - 1}
-              </PaginationLink>
-            </PaginationItem>
-          )}
-
-          <PaginationItem>
-            <PaginationLink
-              isActive
-              onClick={() => {
-                router.push(`/posts/page/${page}`)
-              }}
-            >
-              {page}
-            </PaginationLink>
-          </PaginationItem>
-
-          {hasNextPage && (
-            <PaginationItem>
-              <PaginationLink
-                onClick={() => {
-                  router.push(`/posts/page/${page + 1}`)
-                }}
-              >
-                {page + 1}
-              </PaginationLink>
-            </PaginationItem>
-          )}
-
-          {hasExtraNextPages && (
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-          )}
-
-          <PaginationItem>
-            <PaginationNext
-              disabled={!hasNextPage}
-              onClick={() => {
-                router.push(`/posts/page/${page + 1}`)
-              }}
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </PaginationComponent>
-    </div>
+      {currentPage < totalPages ? (
+        <Link
+          href={pageHref(basePath, currentPage + 1)}
+          rel="next"
+          className="wp-link-button px-2 hover:text-primary"
+        >
+          <span aria-hidden>→</span>
+          <span className="sr-only">Nächste Seite</span>
+        </Link>
+      ) : null}
+    </nav>
   )
 }

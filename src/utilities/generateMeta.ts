@@ -1,56 +1,88 @@
 import type { Metadata } from 'next'
 
-import type { Media, Page, Post, Config } from '../payload-types'
-
-import { mergeOpenGraph } from './mergeOpenGraph'
+import { headlineToPlainText } from '@/components/RichText'
+import type { Media } from '@/payload-types'
 import { getServerSideURL } from './getURL'
+import { mergeOpenGraph } from './mergeOpenGraph'
+import { toHref } from './paths'
+import type { RouteMatch } from './resolveRoute'
 
-const withServerURL = (url?: string | null) => {
-  if (!url) return ''
-  // Some storage adapters return absolute URLs; do not prepend the server URL twice.
-  if (/^https?:\/\//.test(url)) return url
-  return getServerSideURL() + url
+const SITE_NAME = 'Achtender'
+
+const imageUrl = (image: Media | number | null | undefined) => {
+  if (!image || typeof image !== 'object') return undefined
+  const url = image.sizes?.og?.url || image.url
+  if (!url) return undefined
+  return /^https?:\/\//.test(url) ? url : `${getServerSideURL()}${url}`
 }
 
-const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
-  const serverUrl = getServerSideURL()
+type Meta = {
+  title?: string | null
+  description?: string | null
+  image?: Media | number | null
+  noindex?: boolean | null
+}
 
-  let url = serverUrl + '/website-template-OG.webp'
+/** Builds the metadata for a resolved route. The title suffix comes from the root layout template. */
+export const generateMeta = (match: RouteMatch | null): Metadata => {
+  if (!match) return { title: 'Seite nicht gefunden', robots: { index: false } }
 
-  if (image && typeof image === 'object' && 'url' in image) {
-    const ogUrl = image.sizes?.og?.url
+  const { doc } = match
+  const meta: Meta = ('meta' in doc ? doc.meta : undefined) ?? {}
+  const path = doc.path ?? '/'
+  const canonical = toHref(path)
 
-    url = ogUrl ? withServerURL(ogUrl) : withServerURL(image.url)
+  let fallbackTitle = doc.title
+  let fallbackDescription: string | null | undefined
+  let fallbackImage: Media | number | null | undefined
+  let noindex = Boolean(meta.noindex)
+
+  switch (match.type) {
+    case 'page': {
+      const hero = match.doc.layout?.find((block) => block.blockType === 'hero')
+      if (hero?.blockType === 'hero' && hero.textColumns?.[0]?.text) {
+        fallbackDescription = hero.textColumns[0].text
+      }
+      if (match.doc.path === '/' && hero?.blockType === 'hero') {
+        fallbackTitle = headlineToPlainText(hero.title) || fallbackTitle
+      }
+      break
+    }
+    case 'post':
+      fallbackDescription = match.doc.excerpt
+      fallbackImage = match.doc.heroImage
+      break
+    case 'project':
+      fallbackDescription = match.doc.excerpt
+      fallbackImage = match.doc.coverImage
+      break
+    case 'category':
+      fallbackTitle = match.doc.archiveTitle || match.doc.title
+      fallbackDescription = match.doc.description
+      noindex = true
+      break
   }
 
-  return url
-}
-
-export const generateMeta = async (args: {
-  doc: Partial<Page> | Partial<Post> | null
-}): Promise<Metadata> => {
-  const { doc } = args
-
-  const ogImage = getImageURL(doc?.meta?.image)
-
-  const title = doc?.meta?.title
-    ? doc?.meta?.title + ' | Payload Website Template'
-    : 'Payload Website Template'
+  // The SEO plugin generates titles with the site name already appended.
+  const metaTitle = meta.title?.replace(new RegExp(`\\s*[–|-]\\s*${SITE_NAME}$`), '')
+  const title = metaTitle || fallbackTitle
+  const description = (meta.description || fallbackDescription || '').slice(0, 300) || undefined
+  const ogImage = imageUrl(meta.image ?? fallbackImage)
+  const isHome = path === '/'
+  const pageNumber = match.type === 'category' ? match.pageNumber : 1
 
   return {
-    description: doc?.meta?.description,
+    // The home page uses its full title, all other pages get the " – Achtender" suffix.
+    title: isHome ? { absolute: title } : pageNumber > 1 ? `${title} – Seite ${pageNumber}` : title,
+    description,
+    alternates: { canonical },
+    robots: noindex ? { index: false, follow: true } : undefined,
     openGraph: mergeOpenGraph({
-      description: doc?.meta?.description || '',
-      images: ogImage
-        ? [
-            {
-              url: ogImage,
-            },
-          ]
-        : undefined,
-      title,
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+      type: match.type === 'post' ? 'article' : 'website',
+      title: isHome ? title : `${title} – ${SITE_NAME}`,
+      description,
+      url: canonical,
+      images: ogImage ? [{ url: ogImage }] : undefined,
     }),
-    title,
   }
 }

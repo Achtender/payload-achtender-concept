@@ -1,45 +1,36 @@
 import type React from 'react'
-import type { Page, Post } from '@/payload-types'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
-import { getCachedDocument } from '@/utilities/getDocument'
-import { getCachedRedirects } from '@/utilities/getRedirects'
-import { notFound, redirect } from 'next/navigation'
+import { getRedirects } from '@/utilities/getRedirects'
+import { normalizePath, toHref } from '@/utilities/paths'
 
 interface Props {
   disableNotFound?: boolean
   url: string
 }
 
-/* This component helps us with SSR based dynamic redirects */
+/** Applies redirects from the "Weiterleitungen" collection, otherwise shows the 404 page. */
 export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }) => {
-  const redirects = await getCachedRedirects()()
+  const redirects = await getRedirects()
+  const path = normalizePath(url)
+  const item = redirects.find((entry) => normalizePath(entry.from) === path)
 
-  const redirectItem = redirects.find((redirect) => redirect.from === url)
+  if (item) {
+    let target: string | null = null
 
-  if (redirectItem) {
-    if (redirectItem.to?.url) {
-      redirect(redirectItem.to.url)
-    }
-
-    let redirectUrl: string
-
-    if (typeof redirectItem.to?.reference?.value === 'string') {
-      const collection = redirectItem.to?.reference?.relationTo
-      const id = redirectItem.to?.reference?.value
-
-      const document = (await getCachedDocument(collection, id)()) as Page | Post
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        document?.slug
-      }`
+    if (item.to?.type === 'custom' && item.to.url) {
+      target = item.to.url
     } else {
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        typeof redirectItem.to?.reference?.value === 'object'
-          ? redirectItem.to?.reference?.value?.slug
-          : ''
-      }`
+      const value = item.to?.reference?.value
+      if (value && typeof value === 'object' && 'path' in value) {
+        target = toHref(value.path as string)
+      }
     }
 
-    if (redirectUrl) redirect(redirectUrl)
+    if (target && normalizePath(target) !== path) {
+      if (item.type === '302') redirect(target)
+      permanentRedirect(target)
+    }
   }
 
   if (disableNotFound) return null

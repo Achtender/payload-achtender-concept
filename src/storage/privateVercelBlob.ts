@@ -56,8 +56,7 @@ export const privateVercelBlobAdapter =
           collectionPrefix: prefix,
           doc: doc as ({ _objectKey?: string; prefix?: string } & TypeWithID) | undefined,
           filename: params.filename,
-          prefixQueryParam:
-            typeof req.query?.prefix === 'string' ? req.query.prefix : undefined,
+          prefixQueryParam: typeof req.query?.prefix === 'string' ? req.query.prefix : undefined,
           req,
           useCompositePrefixes: true,
         })
