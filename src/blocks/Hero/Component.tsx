@@ -1,6 +1,5 @@
 import React from 'react'
 
-import { HintScrollDown } from '@/components/brand/HintScrollDown'
 import { HintStartProject } from '@/components/brand/HintStartProject'
 import { PageBackground } from '@/components/brand/PageBackground'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -34,7 +33,7 @@ export async function HeroBlock(props: Props) {
 
   const heading = (
     <div className="wp-row">
-      <div className="relative grid grid-cols-2 gap-8 md:grid-cols-12">
+      <div className="relative grid grid-cols-2 gap-6 md:grid-cols-12">
         <div
           className={cn(
             'col-span-2',
@@ -46,7 +45,7 @@ export async function HeroBlock(props: Props) {
           </h1>
         </div>
         {showProjectBadge ? (
-          <HintStartProject href={badgeHref} className="hidden md:block" />
+          <HintStartProject href={badgeHref} className="hidden lg:block" />
         ) : null}
         {hasAside ? (
           <div className="col-span-2 flex min-h-full flex-col justify-end md:col-span-4 lg:col-span-3">
@@ -139,15 +138,11 @@ function HomeHero({ title, tagline, showProjectBadge, badgeHref }: Props & { bad
                     <HeadlineText data={title} lineClassName="page-text-display-xl" />
                   </h1>
 
-                  <div className="hidden sm:block">
-                    <HintScrollDown />
-                  </div>
-
                   {tagline ? (
-                    <div className="inset-0 top-auto flex w-full flex-col py-10 pl-0 sm:pl-18 md:absolute md:pl-0">
+                    <div className="inset-0 top-auto flex w-full flex-col py-10 md:absolute">
                       <div className="grid grid-cols-2 md:grid-cols-12">
                         <div className="col-span-2 flex min-h-full flex-col gap-7 pb-10 md:col-span-7 md:col-start-6 md:pb-0 lg:col-span-5 lg:col-start-8">
-                          <p className="whitespace-pre-line text-xl font-semibold italic md:text-2xl md:font-medium">
+                          <p className="whitespace-pre-line text-2xl font-medium italic leading-[1.3]">
                             {tagline}
                           </p>
                         </div>

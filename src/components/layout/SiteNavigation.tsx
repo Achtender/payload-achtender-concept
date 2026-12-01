@@ -52,9 +52,9 @@ export function SiteNavigation({ mainNav, menuNav, cta }: Props) {
   const close = () => setOpen(false)
 
   return (
-    <nav aria-label="Hauptnavigation" className="flex flex-row items-center gap-11">
+    <nav aria-label="Hauptnavigation" className="flex flex-row items-center gap-6">
       {mainNav?.length ? (
-        <ul className="hidden flex-row gap-11 md:flex">
+        <ul className="hidden flex-row gap-6 lg:flex">
           {mainNav.map((row, index) =>
             row.link ? (
               <li key={row.id ?? index} className="wp-link-button">
@@ -89,7 +89,7 @@ export function SiteNavigation({ mainNav, menuNav, cta }: Props) {
 
                 <div className="animate-nav-fade-in-up flex w-full flex-col gap-6 pb-6 pl-8">
                   {mainNav?.length ? (
-                    <ul className="flex flex-col gap-1 md:hidden">
+                    <ul className="flex flex-col gap-1 lg:hidden">
                       {mainNav.map((row, index) =>
                         row.link ? (
                           <li key={row.id ?? index} className="wp-nav-item min-h-8">

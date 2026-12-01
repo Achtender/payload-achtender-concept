@@ -4,55 +4,58 @@
 
 /*
  * Achtender design system.
- * Ported from the previous Next.js site (achtender-concept/app/globals.css).
+ * Ported from the previous Next.js site (achtender-concept/app/globals.css) and aligned
+ * with the live site (achtender.com): monochrome colours, its breakpoints, a 1352px
+ * content width and its type scale.
  * Layout utilities keep their `wp-*` / `page-*` names so markup stays comparable.
  */
 
 @theme {
-  --breakpoint-sm: 592px;
-  --breakpoint-md: 960px;
-  --breakpoint-lg: 1280px;
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-md: 50rem;
+  --breakpoint-lg: 68.75rem;
+  --breakpoint-xl: 87.5rem;
+
+  /* Body text uses a line height of 1.3 and medium weight, as on achtender.com. */
+  --text-sm--line-height: 1.3;
+  --text-base--line-height: 1.3;
+  --text-lg--line-height: 1.3;
+  --text-xl--line-height: 1.3;
 }
 
 :root {
-  --brand-link: 0deg 100% 36.7%;
-  --brand-default: 0deg 100% 50%;
-  --brand-600: 0deg 86.5% 26.1%;
-  --brand-500: 0deg 100% 50%;
-  --brand-400: 0deg 98.3% 46.9%; /* not `0deg 100% 50%`, for contrast */
-  --brand-300: 0deg 72% 80.4%;
-  --brand-200: 0deg 72.5% 90%;
-
-  --background: oklch(1 0 0);
-  --foreground: oklch(0% 0 0);
-  --card: oklch(0.9911 0 0);
-  --card-foreground: oklch(0.2046 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0% 0 0);
-  --primary: hsl(var(--brand-400));
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.994 0 0);
-  --secondary-foreground: oklch(0.2046 0 0);
-  --muted: oklch(0.9461 0 0);
-  --muted-foreground: oklch(0.2435 0 0);
-  --accent: hsl(var(--brand-200));
-  --accent-foreground: hsl(var(--brand-600));
-  --destructive: oklch(0.5523 0.1927 32.7272);
-  --destructive-foreground: oklch(0.9934 0.0032 17.2118);
-  --border: oklch(0.9037 0 0);
-  --input: oklch(0.9006 0.0001 271.152);
-  --ring: var(--primary);
+  /* The site is monochrome: links and hovers stay dark, only arrows move. */
+  --background: #ffffff;
+  --foreground: #1d1d1b;
+  --card: #ffffff;
+  --card-foreground: #1d1d1b;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1b;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #fffcf6;
+  --secondary-foreground: #1d1d1b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #1d1d1b;
+  --destructive: #c1121f;
+  --destructive-foreground: #fafafa;
+  --border: #ededed;
+  --input: #e6e6e6;
+  --ring: #737373;
 
   /* Section tones */
-  --tone-cream: #fffcf7;
+  --tone-cream: #fffcf6;
   --tone-mint: #c6e4e2;
   --tone-yellow: color-mix(in srgb, #fed203 25%, white);
+  --tone-dark: #0a0a0a;
 
   --font-sans:
     var(--font-satoshi), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     Helvetica, Arial, sans-serif;
   --radius: 0.5rem;
-  --tracking-normal: 0.025em;
+  --tracking-normal: 0em;
 }
 
 @theme inline {
@@ -76,6 +79,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-tone-cream: var(--tone-cream);
+  --color-tone-dark: var(--tone-dark);
   --color-tone-mint: var(--tone-mint);
   --color-tone-yellow: var(--tone-yellow);
 
@@ -107,10 +111,11 @@
   body {
     @apply min-h-screen flex flex-col;
     @apply overflow-x-hidden max-w-full;
+    @apply font-medium leading-[1.3] antialiased;
   }
 
   p > a {
-    @apply text-primary underline-offset-2 hover:underline;
+    @apply underline decoration-1 underline-offset-[0.15em] transition-colors hover:text-muted-foreground;
   }
 
   .text-sm,
@@ -118,18 +123,6 @@
   .text-lg,
   .text-xl {
     @apply font-medium;
-  }
-}
-
-@keyframes scroll-scan {
-  0% {
-    left: -100%;
-  }
-  50% {
-    left: 100%;
-  }
-  100% {
-    left: 100%;
   }
 }
 
@@ -233,51 +226,73 @@
     @apply flex-1;
   }
 
+  /* Sections are 80px apart (40px padding each), the content gap is 24px. */
   .wp-section {
-    @apply py-10 w-full flex flex-col items-center gap-6 xl:gap-8;
+    @apply py-10 w-full flex flex-col items-center gap-10;
   }
 
+  /* Content width: 1400px minus 24px padding on each side = 1352px, as on achtender.com. */
   .wp-row {
-    @apply flex flex-col flex-nowrap gap-6 w-full max-w-[592px] px-4;
-    @apply sm:max-w-[640px] sm:px-4;
-    @apply md:max-w-[960px] md:px-6;
-    @apply lg:px-8 xl:max-w-[1280px];
+    @apply flex flex-col flex-nowrap gap-6 w-full max-w-[87.5rem] px-4 sm:px-6;
   }
 
   .wp-nav-item {
-    @apply text-xl leading-6 text-foreground font-bold flex-none flex flex-row items-center;
+    @apply text-xl leading-[1.2] text-foreground font-bold flex-none flex flex-row items-center;
   }
 
+  /* Links with an arrow and navigation links: 16px bold. */
   .wp-link-button {
-    @apply text-lg font-semibold text-foreground h-9 flex-none flex flex-row items-center w-max;
+    @apply text-base font-bold leading-[1.2] text-foreground min-h-5 flex-none flex flex-row items-center w-max;
   }
 
+  /* Small uppercase labels, e.g. "Projekte" in the left column or breadcrumbs. */
   .wp-hint {
-    @apply text-lg font-semibold text-foreground h-5 flex-none flex flex-row items-center uppercase;
+    @apply text-base font-medium leading-[1.2] text-foreground min-h-5 flex-none flex flex-row items-center uppercase;
   }
 
   .page-text-display-xl {
-    @apply text-[min(var(--text-7xl),17vw)] leading-[1em] md:text-8xl font-black md:text-balance;
+    @apply text-[min(3.75rem,15vw)] leading-none tracking-[-0.01em] md:text-[5.625rem] font-black md:text-balance;
   }
 
   .page-text-display {
-    @apply text-[min(var(--text-5xl),17vw)] leading-[1em] md:text-7xl lg:text-8xl font-black text-balance;
+    @apply text-[min(3rem,13vw)] leading-none tracking-[-0.01em] md:text-7xl lg:text-[5.625rem] font-black text-balance;
+  }
+
+  .page-text-display em,
+  .page-text-display-xl em {
+    @apply font-medium;
   }
 
   .page-h1-dense {
-    @apply text-5xl font-bold leading-[1.2em] text-balance;
+    @apply text-[2.5rem] md:text-5xl font-bold leading-[1.25] text-balance;
   }
 
-  .page-h1-excerpt {
-    @apply text-2xl lg:text-[32px] leading-[1.2em] font-bold text-balance;
+  /* Lead paragraph, e.g. the statement on the home page or the intro of a project. */
+  .page-h1-excerpt,
+  .page-lead {
+    @apply text-2xl md:text-[2.125rem] leading-[1.2] font-bold text-balance;
   }
 
   .page-h2 {
-    @apply text-4xl md:text-5xl font-bold leading-[1.2em];
+    @apply text-[2.5rem] leading-none md:text-5xl md:leading-[1.25] font-bold;
   }
 
   .page-h2-balance {
-    @apply text-4xl md:text-5xl font-bold leading-[1.2em] text-balance;
+    @apply text-[2.5rem] leading-none md:text-5xl md:leading-[1.25] font-bold text-balance;
+  }
+
+  .page-h2-balance em,
+  .page-h2 em {
+    @apply font-medium;
+  }
+
+  /* Smaller section heading, e.g. "Bereit für den nächsten Schritt?" in the dark band. */
+  .page-h2-small {
+    @apply text-[1.75rem] leading-[1.25] font-bold text-balance;
+  }
+
+  .page-h3 {
+    @apply text-xl leading-[1.3] font-bold text-balance;
   }
 
   .page-bg-header {
@@ -290,7 +305,7 @@
 
   .page-pattern-grid-reverse,
   .page-pattern-grid {
-    @apply grid grid-cols-2 md:grid-cols-24 auto-rows-auto gap-x-3 gap-y-5;
+    @apply grid grid-cols-2 md:grid-cols-24 auto-rows-auto gap-6;
   }
 
   .page-pattern-grid-reverse > *,
@@ -310,10 +325,6 @@
 
   .page-header-height {
     height: min(calc(100vh - 258px), calc(var(--spacing) * 140));
-  }
-
-  .text-muted-foreground {
-    @apply text-foreground/60;
   }
 
   .no-scrollbar::-webkit-scrollbar {

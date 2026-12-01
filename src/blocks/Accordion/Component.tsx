@@ -47,11 +47,11 @@ export function AccordionBlock({
   return (
     <Section tone={tone}>
       <div className="wp-row">
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-12">
-          <div className="col-span-2 md:col-span-4">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5 xl:col-span-4">
             {heading ? <h2 className="page-h2-balance">{heading}</h2> : null}
           </div>
-          <div className="col-span-2 md:col-span-8">
+          <div className="lg:col-span-7 xl:col-span-8">
             <AccordionList items={listItems} openFirst={openFirst} />
           </div>
         </div>

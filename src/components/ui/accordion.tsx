@@ -28,7 +28,7 @@ const AccordionTrigger = ({
       data-slot="accordion-trigger"
       className={cn(
         'group flex flex-1 items-center justify-between gap-4 text-left outline-none transition-colors',
-        'focus-visible:ring-[3px] focus-visible:ring-ring/50 hover:text-primary',
+        'focus-visible:ring-[3px] focus-visible:ring-ring/50',
         className,
       )}
       {...props}
@@ -36,10 +36,10 @@ const AccordionTrigger = ({
       {children}
       <span
         aria-hidden
-        className="relative block size-5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-45"
+        className="relative block size-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-45"
       >
-        <span className="absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2 bg-current" />
-        <span className="absolute bottom-0 top-0 left-1/2 w-0.5 -translate-x-1/2 bg-current" />
+        <span className="absolute left-0 right-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-current" />
+        <span className="absolute bottom-0 top-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-current" />
       </span>
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
@@ -55,7 +55,7 @@ const AccordionContent = ({
     className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
-    <div className={cn('pb-5', className)}>{children}</div>
+    <div className={cn('pb-6', className)}>{children}</div>
   </AccordionPrimitive.Content>
 )
 

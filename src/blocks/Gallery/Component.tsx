@@ -4,13 +4,13 @@ import { CMSLink } from '@/components/Link'
 import { imageSizes, Media } from '@/components/Media'
 import type { GalleryBlock as GalleryBlockProps, Media as MediaDoc } from '@/payload-types'
 import { cn } from '@/utilities/ui'
-import { type BlockContext, Section, SideLabel } from '../ui'
+import { type BlockContext, ProjectTags, Section, SideLabel } from '../ui'
 
 const Figure = ({ image, size }: { image: number | MediaDoc; size: string }) => (
   <Media
     resource={image}
-    className="overflow-hidden"
-    imgClassName="h-auto w-full bg-muted object-cover"
+    className="overflow-hidden bg-muted"
+    imgClassName="h-auto w-full object-cover"
     size={size}
   />
 )
@@ -26,6 +26,7 @@ export function GalleryBlock({
   label,
   labelLink,
   images,
+  context,
 }: GalleryBlockProps & { context: BlockContext }) {
   const media = (images ?? []).map((row) => row.image).filter(Boolean)
   if (!media.length) return null
@@ -34,6 +35,10 @@ export function GalleryBlock({
     <div className="col-span-2 flex flex-col gap-1">
       <SideLabel>{label}</SideLabel>
       {labelLink ? <CMSLink {...labelLink} /> : null}
+    </div>
+  ) : context.projectTags?.length ? (
+    <div className="col-span-2">
+      <ProjectTags tags={context.projectTags} />
     </div>
   ) : null
 

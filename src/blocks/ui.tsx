@@ -10,6 +10,8 @@ export type BlockContext = {
   breadcrumbs?: BreadcrumbItem[]
   /** Position of the block in the layout. */
   index: number
+  /** Project tags, only passed to the first block of a project. */
+  projectTags?: string[]
 }
 
 export const toneClassName = (tone?: Tone | string | null) => {
@@ -18,10 +20,11 @@ export const toneClassName = (tone?: Tone | string | null) => {
       return 'page-bg-header'
     case 'mint':
       return 'page-bg-form-card'
-    case 'yellow':
-      return 'bg-tone-yellow'
+    // Yellow is no longer used
+    // case 'yellow':
+    //   return 'bg-tone-yellow'
     case 'dark':
-      return 'bg-black text-white'
+      return 'bg-tone-dark text-primary-foreground'
     default:
       return ''
   }
@@ -56,17 +59,41 @@ export function Section({
   )
 }
 
-/** Small uppercase label used as section title in the left column. */
+/**
+ * Small label used as section title in the left column: uppercase ("PROJEKTE"), or in
+ * normal case for the sections of a project ("Details").
+ */
 export function SideLabel({
   children,
   as: Tag = 'h2',
+  uppercase = true,
   className,
 }: {
   children: React.ReactNode
   as?: 'h2' | 'h3' | 'p' | 'span'
+  uppercase?: boolean
   className?: string
 }) {
-  return <Tag className={cn('wp-hint h-auto min-h-5', className)}>{children}</Tag>
+  return (
+    <Tag className={cn('wp-hint h-auto min-h-5', !uppercase && 'normal-case', className)}>
+      {children}
+    </Tag>
+  )
+}
+
+/** Tags of a project in the left column, separated by "·". */
+export function ProjectTags({ tags }: { tags?: string[] }) {
+  if (!tags?.length) return null
+  return (
+    <ul className="flex list-none flex-row flex-wrap gap-1 p-0 text-base">
+      {tags.map((tag, index) => (
+        <li key={tag}>
+          {tag}
+          {index < tags.length - 1 ? <span aria-hidden> ·</span> : null}
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /** Small bordered badge, e.g. "Auf Anfrage". */

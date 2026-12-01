@@ -18,7 +18,7 @@ export function EventCardBlock({
   return (
     <section className="wp-section">
       <div className="wp-row">
-        <div className="bg-tone-yellow p-8">
+        <div className="bg-tone-mint p-8">
           <div className="relative flex flex-col gap-8 md:h-[440px] lg:h-[500px]">
             <div className="left-0 top-0 md:absolute md:max-w-[300px]">
               {dates ? (

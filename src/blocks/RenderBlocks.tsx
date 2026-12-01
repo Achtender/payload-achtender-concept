@@ -55,9 +55,11 @@ const blockComponents = {
 type Props = {
   blocks: LayoutBlock[] | null | undefined
   breadcrumbs?: BreadcrumbItem[]
+  /** Tags of the project, shown beside the first image of a project. */
+  projectTags?: string[]
 }
 
-export function RenderBlocks({ blocks, breadcrumbs }: Props) {
+export function RenderBlocks({ blocks, breadcrumbs, projectTags }: Props) {
   if (!blocks?.length) return null
 
   return (
@@ -68,7 +70,12 @@ export function RenderBlocks({ blocks, breadcrumbs }: Props) {
         >
         if (!Component) return null
 
-        const content = <Component {...block} context={{ breadcrumbs, index }} />
+        const content = (
+          <Component
+            {...block}
+            context={{ breadcrumbs, index, projectTags: index === 0 ? projectTags : undefined }}
+          />
+        )
         const key = block.id ?? `${block.blockType}-${index}`
 
         return block.anchor ? (
