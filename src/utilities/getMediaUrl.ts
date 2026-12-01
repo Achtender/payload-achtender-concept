@@ -1,19 +1,18 @@
 /**
- * Processes media resource URL to ensure proper formatting
- * @param url The original URL from the resource
- * @param cacheTag Optional cache tag to append to the URL
- * @returns Properly formatted URL with cache tag if provided
+ * Processes media resource URLs to ensure proper formatting and cache-busting.
  *
- * Local paths (e.g. `/api/media/file/image.webp`) are kept relative so
- * Next.js image optimization treats them as local rather than fetching
- * through `remotePatterns`, which blocks private IPs since Next.js 16.
+ * - Local paths and private Vercel Blob proxy paths (e.g.
+ *   `/api/media/file/image.webp`) stay relative so Next.js image optimization
+ *   treats them as local rather than fetching through `remotePatterns`.
+ * - Absolute URLs from public storage adapters are kept as-is.
+ * - The optional cache tag is appended as a query parameter.
  */
 export const getMediaUrl = (url: string | null | undefined, cacheTag?: string | null): string => {
   if (!url) return ''
 
-  if (cacheTag && cacheTag !== '') {
-    cacheTag = encodeURIComponent(cacheTag)
-  }
+  if (!cacheTag) return url
 
-  return cacheTag ? `${url}?${cacheTag}` : url
+  const separator = url.includes('?') ? '&' : '?'
+
+  return `${url}${separator}${encodeURIComponent(cacheTag)}`
 }

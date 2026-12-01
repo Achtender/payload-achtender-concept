@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
@@ -13,8 +14,10 @@ import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
+import { privateVercelBlobAdapter } from './storage/privateVercelBlob'
 import { getServerSideURL } from './utilities/getURL'
 
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
@@ -65,7 +68,21 @@ export default buildConfig({
   collections: [Pages, Posts, Media, Categories, Users],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
-  plugins,
+  plugins: [
+    ...plugins,
+    cloudStoragePlugin({
+      enabled: Boolean(blobToken),
+      alwaysInsertFields: true,
+      useCompositePrefixes: true,
+      collections: {
+        media: blobToken
+          ? {
+              adapter: privateVercelBlobAdapter({ token: blobToken }),
+            }
+          : { adapter: null },
+      },
+    }),
+  ],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {

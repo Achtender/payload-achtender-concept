@@ -5,6 +5,13 @@ import type { Media, Page, Post, Config } from '../payload-types'
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
 
+const withServerURL = (url?: string | null) => {
+  if (!url) return ''
+  // Some storage adapters return absolute URLs; do not prepend the server URL twice.
+  if (/^https?:\/\//.test(url)) return url
+  return getServerSideURL() + url
+}
+
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   const serverUrl = getServerSideURL()
 
@@ -13,7 +20,7 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   if (image && typeof image === 'object' && 'url' in image) {
     const ogUrl = image.sizes?.og?.url
 
-    url = ogUrl ? serverUrl + ogUrl : serverUrl + image.url
+    url = ogUrl ? withServerURL(ogUrl) : withServerURL(image.url)
   }
 
   return url
