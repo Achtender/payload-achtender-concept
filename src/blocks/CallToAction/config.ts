@@ -1,42 +1,64 @@
 import type { Block } from 'payload'
 
-import {
-  FixedToolbarFeature,
-  HeadingFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
-
-import { linkGroup } from '../../fields/linkGroup'
+import { simpleLexical } from '@/fields/defaultLexical'
+import { linkArray } from '@/fields/link'
+import { withAnchor } from '../shared'
 
 export const CallToAction: Block = {
-  slug: 'cta',
+  slug: 'callToAction',
   interfaceName: 'CallToActionBlock',
-  fields: [
+  labels: { singular: 'Projektanfrage', plural: 'Projektanfragen' },
+  admin: {
+    group: 'Aktion',
+  },
+  fields: withAnchor([
     {
-      name: 'richText',
-      type: 'richText',
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [
-            ...rootFeatures,
-            HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-            FixedToolbarFeature(),
-            InlineToolbarFeature(),
-          ]
-        },
-      }),
-      label: false,
+      name: 'tone',
+      type: 'select',
+      label: 'Darstellung',
+      defaultValue: 'dark',
+      options: [
+        { label: 'Schwarz', value: 'dark' },
+        { label: 'Hell mit Verlauf', value: 'light' },
+      ],
     },
-    linkGroup({
-      appearances: ['default', 'outline'],
+    {
+      name: 'useDefaults',
+      type: 'checkbox',
+      label: 'Standardtexte aus den Unternehmensdaten verwenden',
+      defaultValue: true,
+    },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Überschrift',
+      admin: {
+        condition: (_, siblingData) => !siblingData?.useDefaults,
+      },
+    },
+    {
+      name: 'text',
+      type: 'richText',
+      label: 'Text',
+      editor: simpleLexical,
+      admin: {
+        condition: (_, siblingData) => !siblingData?.useDefaults,
+      },
+    },
+    linkArray({
+      maxRows: 3,
       overrides: {
-        maxRows: 2,
+        admin: {
+          condition: (_: unknown, siblingData: { useDefaults?: boolean }) =>
+            !siblingData?.useDefaults,
+        },
       },
     }),
-  ],
-  labels: {
-    plural: 'Calls to Action',
-    singular: 'Call to Action',
-  },
+    {
+      name: 'showContact',
+      type: 'checkbox',
+      label: 'Telefon und E-Mail anzeigen',
+      defaultValue: true,
+    },
+  ]),
 }

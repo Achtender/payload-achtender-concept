@@ -1,29 +1,32 @@
-import type { Field, GroupField } from 'payload'
+import type { ArrayField, Field, GroupField } from 'payload'
 
 import deepMerge from '@/utilities/deepMerge'
 
-export type LinkAppearances = 'default' | 'outline'
+/** Collections that can be the target of an internal link. */
+export const linkableCollections = ['pages', 'posts', 'projects'] as const
 
-export const appearanceOptions: Record<LinkAppearances, { label: string; value: string }> = {
-  default: {
-    label: 'Default',
-    value: 'default',
-  },
-  outline: {
-    label: 'Outline',
-    value: 'outline',
-  },
+type LinkOptions = {
+  disableLabel?: boolean
+  name?: string
+  label?: string
+  required?: boolean
+  overrides?: Partial<GroupField>
 }
 
-type LinkType = (options?: {
-  appearances?: LinkAppearances[] | false
-  disableLabel?: boolean
-  overrides?: Partial<GroupField>
-}) => Field
-
-export const link: LinkType = ({ appearances, disableLabel = false, overrides = {} } = {}) => {
-  const linkResult: GroupField = {
-    name: 'link',
+/**
+ * A link to an internal document or a custom URL.
+ * Internal links resolve to the document's `path` field on the frontend.
+ */
+export const link = ({
+  disableLabel = false,
+  name = 'link',
+  label = 'Link',
+  required = true,
+  overrides = {},
+}: LinkOptions = {}): Field => {
+  const result: GroupField = {
+    name,
+    label,
     type: 'group',
     admin: {
       hideGutter: true,
@@ -35,105 +38,105 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
           {
             name: 'type',
             type: 'radio',
+            label: 'Linktyp',
             admin: {
               layout: 'horizontal',
               width: '50%',
             },
             defaultValue: 'reference',
             options: [
-              {
-                label: 'Internal link',
-                value: 'reference',
-              },
-              {
-                label: 'Custom URL',
-                value: 'custom',
-              },
+              { label: 'Interne Seite', value: 'reference' },
+              { label: 'Eigene URL', value: 'custom' },
             ],
           },
           {
             name: 'newTab',
             type: 'checkbox',
+            label: 'In neuem Tab öffnen',
             admin: {
-              style: {
-                alignSelf: 'flex-end',
-              },
+              style: { alignSelf: 'flex-end' },
               width: '50%',
             },
-            label: 'Open in new tab',
           },
         ],
       },
     ],
   }
 
-  const linkTypes: Field[] = [
+  const targetFields: Field[] = [
     {
       name: 'reference',
       type: 'relationship',
+      label: 'Ziel',
+      relationTo: [...linkableCollections],
+      required,
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'reference',
+        width: disableLabel ? undefined : '50%',
       },
-      label: 'Document to link to',
-      relationTo: ['pages', 'posts'],
-      required: true,
     },
     {
       name: 'url',
       type: 'text',
+      label: 'URL',
+      required,
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
+        description: 'Z. B. https://…, /pfad/, mailto:… oder tel:…',
+        width: disableLabel ? undefined : '50%',
       },
-      label: 'Custom URL',
-      required: true,
     },
   ]
 
-  if (!disableLabel) {
-    linkTypes.map((linkType) => ({
-      ...linkType,
-      admin: {
-        ...linkType.admin,
-        width: '50%',
-      },
-    }))
-
-    linkResult.fields.push({
+  if (disableLabel) {
+    result.fields.push(...targetFields)
+  } else {
+    result.fields.push({
       type: 'row',
       fields: [
-        ...linkTypes,
+        ...targetFields,
         {
           name: 'label',
           type: 'text',
-          admin: {
-            width: '50%',
-          },
-          label: 'Label',
-          required: true,
+          label: 'Beschriftung',
+          required,
+          admin: { width: '50%' },
         },
       ],
     })
-  } else {
-    linkResult.fields = [...linkResult.fields, ...linkTypes]
   }
 
-  if (appearances !== false) {
-    let appearanceOptionsToUse = [appearanceOptions.default, appearanceOptions.outline]
-
-    if (appearances) {
-      appearanceOptionsToUse = appearances.map((appearance) => appearanceOptions[appearance])
-    }
-
-    linkResult.fields.push({
-      name: 'appearance',
-      type: 'select',
-      admin: {
-        description: 'Choose how the link should be rendered.',
-      },
-      defaultValue: 'default',
-      options: appearanceOptionsToUse,
-    })
-  }
-
-  return deepMerge(linkResult, overrides)
+  return deepMerge(result, overrides)
 }
+
+type LinkArrayOptions = {
+  name?: string
+  label?: string
+  maxRows?: number
+  overrides?: Partial<ArrayField>
+}
+
+/** A list of links, e.g. for navigation menus or "more" links below a text. */
+export const linkArray = ({
+  name = 'links',
+  label = 'Links',
+  maxRows,
+  overrides = {},
+}: LinkArrayOptions = {}): Field =>
+  deepMerge(
+    {
+      name,
+      label,
+      type: 'array',
+      maxRows,
+      labels: { singular: 'Link', plural: 'Links' },
+      admin: {
+        initCollapsed: true,
+        components: {
+          RowLabel: '@/components/admin/LinkRowLabel#LinkRowLabel',
+        },
+      },
+      fields: [link()],
+    } satisfies ArrayField,
+    overrides,
+  )

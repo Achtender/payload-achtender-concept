@@ -1,51 +1,39 @@
 import type { Block } from 'payload'
 
-import {
-  FixedToolbarFeature,
-  HeadingFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+import { simpleLexical } from '@/fields/defaultLexical'
+import { headingField, withAnchor } from '../shared'
 
 export const FormBlock: Block = {
   slug: 'formBlock',
   interfaceName: 'FormBlock',
-  fields: [
+  labels: { singular: 'Formular', plural: 'Formulare' },
+  admin: {
+    group: 'Aktion',
+  },
+  fields: withAnchor([
     {
       name: 'form',
       type: 'relationship',
+      label: 'Formular',
       relationTo: 'forms',
       required: true,
     },
+    headingField(),
     {
-      name: 'enableIntro',
-      type: 'checkbox',
-      label: 'Enable Intro Content',
-    },
-    {
-      name: 'introContent',
+      name: 'intro',
       type: 'richText',
-      admin: {
-        condition: (_, { enableIntro }) => Boolean(enableIntro),
-      },
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [
-            ...rootFeatures,
-            HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-            FixedToolbarFeature(),
-            InlineToolbarFeature(),
-          ]
-        },
-      }),
-      label: 'Intro Content',
+      label: 'Einleitung',
+      editor: simpleLexical,
     },
-  ],
-  graphQL: {
-    singularName: 'FormBlock',
-  },
-  labels: {
-    plural: 'Form Blocks',
-    singular: 'Form Block',
-  },
+    {
+      name: 'appearance',
+      type: 'select',
+      label: 'Darstellung',
+      defaultValue: 'plain',
+      options: [
+        { label: 'Schlicht', value: 'plain' },
+        { label: 'Karte (Mint)', value: 'card' },
+      ],
+    },
+  ]),
 }

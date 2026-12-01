@@ -1,51 +1,84 @@
-import React, { Fragment } from 'react'
+import React from 'react'
 
-import type { Page } from '@/payload-types'
+import type { Page, Project } from '@/payload-types'
+import type { BreadcrumbItem } from '@/components/Breadcrumbs'
 
-import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
-import { CallToActionBlock } from '@/blocks/CallToAction/Component'
-import { ContentBlock } from '@/blocks/Content/Component'
-import { FormBlock } from '@/blocks/Form/Component'
-import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { AccordionBlock } from './Accordion/Component'
+import { CallToActionBlock } from './CallToAction/Component'
+import { CollectionFeedBlock } from './CollectionFeed/Component'
+import { ContactPersonBlock } from './ContactPerson/Component'
+import { EventCardBlock } from './EventCard/Component'
+import { FeatureGridBlock } from './FeatureGrid/Component'
+import { FormBlockComponent } from './Form/Component'
+import { GalleryBlock } from './Gallery/Component'
+import { HeroBlock } from './Hero/Component'
+import { LinkListBlock } from './LinkList/Component'
+import { MediaTextBlock } from './MediaText/Component'
+import { PricingBlock } from './Pricing/Component'
+import { ProjectIntroBlock } from './ProjectIntro/Component'
+import { ProjectRevealBlock } from './ProjectReveal/Component'
+import { ProseBlock } from './Prose/Component'
+import { StatementBlock } from './Statement/Component'
+import { TextBlock } from './Text/Component'
+import type { BlockContext } from './ui'
 
-const blockComponents = {
-  archive: ArchiveBlock,
-  content: ContentBlock,
-  cta: CallToActionBlock,
-  formBlock: FormBlock,
-  mediaBlock: MediaBlock,
+export type LayoutBlock =
+  NonNullable<Page['layout']>[number] | NonNullable<Project['layout']>[number]
+
+type BlockOfType<T extends LayoutBlock['blockType']> = Extract<LayoutBlock, { blockType: T }>
+
+type BlockRegistry = {
+  [T in LayoutBlock['blockType']]: React.ComponentType<BlockOfType<T> & { context: BlockContext }>
 }
 
-export const RenderBlocks: React.FC<{
-  blocks: Page['layout'][0][]
-}> = (props) => {
-  const { blocks } = props
+/** Maps every block type to its component. TypeScript fails if a block type is missing. */
+const blockComponents = {
+  accordion: AccordionBlock,
+  callToAction: CallToActionBlock,
+  collectionFeed: CollectionFeedBlock,
+  contactPerson: ContactPersonBlock,
+  eventCard: EventCardBlock,
+  featureGrid: FeatureGridBlock,
+  formBlock: FormBlockComponent,
+  gallery: GalleryBlock,
+  hero: HeroBlock,
+  linkList: LinkListBlock,
+  mediaText: MediaTextBlock,
+  pricing: PricingBlock,
+  projectIntro: ProjectIntroBlock,
+  projectReveal: ProjectRevealBlock,
+  prose: ProseBlock,
+  statement: StatementBlock,
+  text: TextBlock,
+} satisfies BlockRegistry
 
-  const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
+type Props = {
+  blocks: LayoutBlock[] | null | undefined
+  breadcrumbs?: BreadcrumbItem[]
+}
 
-  if (hasBlocks) {
-    return (
-      <Fragment>
-        {blocks.map((block, index) => {
-          const { blockType } = block
+export function RenderBlocks({ blocks, breadcrumbs }: Props) {
+  if (!blocks?.length) return null
 
-          if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+  return (
+    <>
+      {blocks.map((block, index) => {
+        const Component = blockComponents[block.blockType] as React.ComponentType<
+          typeof block & { context: BlockContext }
+        >
+        if (!Component) return null
 
-            if (Block) {
-              return (
-                <div className="my-16" key={index}>
-                  {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer />
-                </div>
-              )
-            }
-          }
-          return null
-        })}
-      </Fragment>
-    )
-  }
+        const content = <Component {...block} context={{ breadcrumbs, index }} />
+        const key = block.id ?? `${block.blockType}-${index}`
 
-  return null
+        return block.anchor ? (
+          <div key={key} id={block.anchor} className="scroll-mt-24">
+            {content}
+          </div>
+        ) : (
+          <React.Fragment key={key}>{content}</React.Fragment>
+        )
+      })}
+    </>
+  )
 }

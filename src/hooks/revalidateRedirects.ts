@@ -2,10 +2,15 @@ import type { CollectionAfterChangeHook } from 'payload'
 
 import { revalidateTag } from 'next/cache'
 
-export const revalidateRedirects: CollectionAfterChangeHook = ({ doc, req: { payload } }) => {
-  payload.logger.info(`Revalidating redirects`)
+export const revalidateRedirects: CollectionAfterChangeHook = ({ doc, req }) => {
+  if (req.context.disableRevalidate) return doc
 
-  revalidateTag('redirects', 'max')
+  try {
+    revalidateTag('redirects', 'max')
+    req.payload.logger.info('Revalidated redirects')
+  } catch {
+    // Not running inside Next.js (e.g. CLI scripts).
+  }
 
   return doc
 }

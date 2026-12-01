@@ -69,13 +69,15 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
-    media: Media;
     categories: Category;
+    projects: Project;
+    customers: Customer;
+    tags: Tag;
+    media: Media;
     users: User;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
-    search: Search;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-folders': FolderInterface;
@@ -91,13 +93,15 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    customers: CustomersSelect<false> | CustomersSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
-    search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
@@ -112,10 +116,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    settings: Setting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    settings: SettingsSelect<false> | SettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -157,51 +163,31 @@ export interface UserAuthOperations {
  */
 export interface Page {
   id: number;
+  /**
+   * Wird in der Navigation, im Breadcrumb und als Seitentitel verwendet.
+   */
   title: string;
-  hero: {
-    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    links?:
-      | {
-          link: {
-            type?: ('reference' | 'custom') | null;
-            newTab?: boolean | null;
-            reference?:
-              | ({
-                  relationTo: 'pages';
-                  value: number | Page;
-                } | null)
-              | ({
-                  relationTo: 'posts';
-                  value: number | Post;
-                } | null);
-            url?: string | null;
-            label: string;
-            /**
-             * Choose how the link should be rendered.
-             */
-            appearance?: ('default' | 'outline') | null;
-          };
-          id?: string | null;
-        }[]
-      | null;
-    media?: (number | null) | Media;
-  };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout?:
+    | (
+        | HeroBlock
+        | StatementBlock
+        | TextBlock
+        | ProseBlock
+        | MediaTextBlock
+        | AccordionBlock
+        | FeatureGridBlock
+        | LinkListBlock
+        | GalleryBlock
+        | CollectionFeedBlock
+        | CallToActionBlock
+        | PricingBlock
+        | EventCardBlock
+        | FormBlock
+        | ContactPersonBlock
+        | ProjectIntroBlock
+        | ProjectRevealBlock
+      )[]
+    | null;
   meta?: {
     title?: string | null;
     /**
@@ -209,6 +195,7 @@ export interface Page {
      */
     image?: (number | null) | Media;
     description?: string | null;
+    noindex?: boolean | null;
   };
   publishedAt?: string | null;
   /**
@@ -216,9 +203,123 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   */
+  path?: string | null;
+  parent?: (number | null) | Page;
+  breadcrumbs?:
+    | {
+        doc?: (number | null) | Page;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock".
+ */
+export interface HeroBlock {
+  variant: 'display' | 'dense' | 'excerpt' | 'home';
+  /**
+   * Jeder Absatz wird als eigene Zeile dargestellt. Kursiv ist möglich.
+   */
+  title: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Kursiver Text unten rechts im Seitenkopf der Startseite.
+   */
+  tagline?: string | null;
+  textColumns?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Z. B. Adresse und Kontaktdaten neben der Überschrift.
+   */
+  aside?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  showProjectBadge?: boolean | null;
+  background?: ('none' | 'cream' | 'mint') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatementBlock".
+ */
+export interface StatementBlock {
+  /**
+   * Großer, fett gesetzter Text, z. B. die Einleitung auf der Startseite.
+   */
+  text: string;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    label?: string | null;
+  };
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'statement';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -227,7 +328,14 @@ export interface Page {
 export interface Post {
   id: number;
   title: string;
+  /**
+   * Wird in Übersichten und oben im Beitrag angezeigt.
+   */
   heroImage?: (number | null) | Media;
+  /**
+   * Optional. Wird als Meta-Beschreibung verwendet, falls im SEO-Tab keine gesetzt ist.
+   */
+  excerpt?: string | null;
   content: {
     root: {
       type: string;
@@ -243,8 +351,6 @@ export interface Post {
     };
     [k: string]: unknown;
   };
-  relatedPosts?: (number | Post)[] | null;
-  categories?: (number | Category)[] | null;
   meta?: {
     title?: string | null;
     /**
@@ -252,20 +358,26 @@ export interface Post {
      */
     image?: (number | null) | Media;
     description?: string | null;
+    noindex?: boolean | null;
   };
+  /**
+   * Bestimmt die URL des Beitrags, z. B. /aktuelles/blog/…
+   */
+  category: number | Category;
   publishedAt?: string | null;
-  authors?: (number | User)[] | null;
-  populatedAuthors?:
-    | {
-        id?: string | null;
-        name?: string | null;
-      }[]
-    | null;
+  /**
+   * Wird beim Speichern aus dem Text berechnet.
+   */
+  readingTime?: number | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   */
+  path?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -276,22 +388,11 @@ export interface Post {
  */
 export interface Media {
   id: number;
-  alt?: string | null;
-  caption?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  /**
+   * Beschreibt das Bild für Screenreader und Suchmaschinen. Bei rein dekorativen Bildern kurz beschreiben, was zu sehen ist.
+   */
+  alt: string;
+  caption?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
   folder?: (number | null) | FolderInterface;
@@ -308,14 +409,6 @@ export interface Media {
   focalY?: number | null;
   sizes?: {
     thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    square?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -392,6 +485,8 @@ export interface FolderInterface {
   createdAt: string;
 }
 /**
+ * Beiträge liegen unterhalb des Pfads ihrer Kategorie, z. B. /aktuelles/blog/<beitrag>/. Gibt es keine Seite mit dem Pfad der Kategorie, wird automatisch eine Übersicht angezeigt.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -399,10 +494,22 @@ export interface Category {
   id: number;
   title: string;
   /**
+   * Optional. Standard ist der Titel der Kategorie.
+   */
+  archiveTitle?: string | null;
+  /**
+   * Wird als Meta-Beschreibung der Übersichtsseite verwendet.
+   */
+  description?: string | null;
+  /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   */
+  path?: string | null;
   parent?: (number | null) | Category;
   breadcrumbs?:
     | {
@@ -416,38 +523,445 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Die Reihenfolge lässt sich per Drag-and-drop in der Listenansicht ändern.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "projects".
  */
-export interface User {
+export interface Project {
   id: number;
-  name?: string | null;
+  _order?: string | null;
+  title: string;
+  /**
+   * Großer Einleitungstext oben auf der Projektseite.
+   */
+  excerpt: string;
+  /**
+   * Vorschaubild in Projektübersichten (16:9).
+   */
+  coverImage: number | Media;
+  layout?:
+    | (
+        | GalleryBlock
+        | ProjectIntroBlock
+        | ProjectRevealBlock
+        | TextBlock
+        | AccordionBlock
+        | LinkListBlock
+        | MediaTextBlock
+        | CallToActionBlock
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+    noindex?: boolean | null;
+  };
+  tags?: (number | Tag)[] | null;
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   */
+  path?: string | null;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
+ * via the `definition` "GalleryBlock".
  */
-export interface CallToActionBlock {
-  richText?: {
+export interface GalleryBlock {
+  layout: 'pairs' | 'single' | 'row' | 'strip';
+  /**
+   * Optional. Kleine Beschriftung links neben den Bildern, z. B. „Räume mieten“.
+   */
+  label?: string | null;
+  labelLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    label?: string | null;
+  };
+  images?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProjectIntroBlock".
+ */
+export interface ProjectIntroBlock {
+  /**
+   * Kleine Beschriftung links. Standard: „Details“
+   */
+  label?: string | null;
+  imageOne?: (number | null) | Media;
+  heading?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  imageTwo?: (number | null) | Media;
+  imageThree?: (number | null) | Media;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'projectIntro';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProjectRevealBlock".
+ */
+export interface ProjectRevealBlock {
+  /**
+   * Kleine Beschriftung links.
+   */
+  label?: string | null;
+  enableLabelLink?: boolean | null;
+  labelLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    label?: string | null;
+  };
+  imageOne?: (number | null) | Media;
+  heading?: string | null;
+  contentOne?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  contentTwo?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  imageTwo?: (number | null) | Media;
+  imageThree?: (number | null) | Media;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'projectReveal';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextBlock".
+ */
+export interface TextBlock {
+  layout: 'sideHeading' | 'sideLabel' | 'split' | 'stacked';
+  /**
+   * Kleine Großbuchstaben-Beschriftung links, z. B. „Unser Team“.
+   */
+  label?: string | null;
+  heading?: string | null;
+  /**
+   * Z. B. „Ausbau geplant“
+   */
+  badge?: string | null;
+  columns?:
+    | {
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null);
+                /**
+                 * Z. B. https://…, /pfad/, mailto:… oder tel:…
+                 */
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Links unterhalb aller Spalten.
+   */
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  tone?: ('none' | 'cream' | 'mint' | 'yellow' | 'dark') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'text';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AccordionBlock".
+ */
+export interface AccordionBlock {
+  /**
+   * Z. B. „Unsere Leistungen“, „So arbeiten wir“, „Häufige Fragen“
+   */
+  heading?: string | null;
+  items?:
+    | {
+        title: string;
+        /**
+         * Optional, z. B. „Vollzeit | Schwäbisch Gmünd“.
+         */
+        meta?: string | null;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'projects';
+                      value: number | Project;
+                    } | null);
+                /**
+                 * Z. B. https://…, /pfad/, mailto:… oder tel:…
+                 */
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  openFirst?: boolean | null;
+  /**
+   * Gibt die Einträge als FAQPage-Daten (schema.org) aus.
+   */
+  structuredData?: boolean | null;
+  tone?: ('none' | 'cream' | 'mint') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'accordion';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkListBlock".
+ */
+export interface LinkListBlock {
+  layout?: ('grid' | 'sideLabel') | null;
+  /**
+   * Bei „Kleines Label links“ wird die Überschrift als Label gezeigt.
+   */
+  heading?: string | null;
+  intro?: string | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  tone?: ('none' | 'cream' | 'mint') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'linkList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaTextBlock".
+ */
+export interface MediaTextBlock {
+  heading?: string | null;
+  content?: {
     root: {
       type: string;
       children: {
@@ -475,44 +989,150 @@ export interface CallToActionBlock {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
               } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
           url?: string | null;
           label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
         };
         id?: string | null;
       }[]
     | null;
+  image: number | Media;
+  imagePosition?: ('end' | 'start') | null;
+  tone?: ('none' | 'cream' | 'mint' | 'yellow' | 'dark') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'cta';
+  blockType: 'mediaText';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock".
+ * via the `definition` "CallToActionBlock".
  */
-export interface ContentBlock {
-  columns?:
+export interface CallToActionBlock {
+  tone?: ('dark' | 'light') | null;
+  useDefaults?: boolean | null;
+  heading?: string | null;
+  text?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
     | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        richText?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  showContact?: boolean | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'callToAction';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProseBlock".
+ */
+export interface ProseBlock {
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'prose';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureGridBlock".
+ */
+export interface FeatureGridBlock {
+  heading?: string | null;
+  intro?: string | null;
+  style?: ('plain' | 'cards') | null;
+  columns?: ('2' | '3') | null;
+  items?:
+    | {
+        title: string;
+        /**
+         * Z. B. „Auf Anfrage“
+         */
+        badge?: string | null;
+        text?: string | null;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -525,37 +1145,173 @@ export interface ContentBlock {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
               } | null);
-          url?: string | null;
-          label: string;
           /**
-           * Choose how the link should be rendered.
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
-          appearance?: ('default' | 'outline') | null;
+          url?: string | null;
+          label?: string | null;
         };
         id?: string | null;
       }[]
     | null;
+  tone?: ('none' | 'cream' | 'mint') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'content';
+  blockType: 'featureGrid';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock".
+ * via the `definition` "CollectionFeedBlock".
  */
-export interface MediaBlock {
-  media: number | Media;
+export interface CollectionFeedBlock {
+  source: 'projects' | 'posts' | 'customers';
+  populateBy: 'latest' | 'selection' | 'featured';
+  /**
+   * Leer lassen für alle Beiträge.
+   */
+  categories?: (number | Category)[] | null;
+  selectedProjects?: (number | Project)[] | null;
+  selectedPosts?: (number | Post)[] | null;
+  selectedCustomers?: (number | Customer)[] | null;
+  /**
+   * Leer lassen für alle.
+   */
+  limit?: number | null;
+  layout?: ('grid' | 'carousel' | 'featured') | null;
+  imageAspect?: ('video' | 'square') | null;
+  /**
+   * Mischt die Kunden bei jedem Seitenaufruf neu.
+   */
+  shuffle?: boolean | null;
+  headingStyle?: ('label' | 'heading' | 'none') | null;
+  heading?: string | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    label?: string | null;
+  };
+  tone?: ('none' | 'cream' | 'mint') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'mediaBlock';
+  blockType: 'collectionFeed';
+}
+/**
+ * Die Reihenfolge lässt sich per Drag-and-drop in der Listenansicht ändern.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers".
+ */
+export interface Customer {
+  id: number;
+  _order?: string | null;
+  name: string;
+  location?: string | null;
+  /**
+   * Vollständige URL, z. B. https://…
+   */
+  website?: string | null;
+  /**
+   * Logo auf hellem Hintergrund, 16:9.
+   */
+  logo: number | Media;
+  /**
+   * Kundenübersichten können auf diese Auswahl beschränkt werden.
+   */
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock".
+ * via the `definition` "PricingBlock".
  */
-export interface ArchiveBlock {
-  introContent?: {
+export interface PricingBlock {
+  heading?: string | null;
+  plans?:
+    | {
+        name: string;
+        /**
+         * Z. B. „Sicher und stabil“
+         */
+        label?: string | null;
+        description?: string | null;
+        /**
+         * Z. B. „€ 49“
+         */
+        priceMonthly?: string | null;
+        /**
+         * Z. B. „€ 490“
+         */
+        priceYearly?: string | null;
+        included?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        excluded?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          label?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  note?: {
     root: {
       type: string;
       children: {
@@ -570,19 +1326,60 @@ export interface ArchiveBlock {
     };
     [k: string]: unknown;
   } | null;
-  populateBy?: ('collection' | 'selection') | null;
-  relationTo?: 'posts' | null;
-  categories?: (number | Category)[] | null;
-  limit?: number | null;
-  selectedDocs?:
-    | {
-        relationTo: 'posts';
-        value: number | Post;
-      }[]
-    | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'archive';
+  blockType: 'pricing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventCardBlock".
+ */
+export interface EventCardBlock {
+  heading: string;
+  /**
+   * Ein Termin pro Zeile, z. B. „Mittwoch, 02. Dezember 2026“.
+   */
+  dates?: string | null;
+  text?: string | null;
+  /**
+   * Z. B. „15“
+   */
+  highlight?: string | null;
+  highlightText?: string | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    label?: string | null;
+  };
+  image?: (number | null) | Media;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventCard';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -590,8 +1387,8 @@ export interface ArchiveBlock {
  */
 export interface FormBlock {
   form: number | Form;
-  enableIntro?: boolean | null;
-  introContent?: {
+  heading?: string | null;
+  intro?: {
     root: {
       type: string;
       children: {
@@ -606,6 +1403,11 @@ export interface FormBlock {
     };
     [k: string]: unknown;
   } | null;
+  appearance?: ('plain' | 'card') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -628,15 +1430,6 @@ export interface Form {
             id?: string | null;
             blockName?: string | null;
             blockType: 'checkbox';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'country';
           }
         | {
             name: string;
@@ -694,15 +1487,6 @@ export interface Form {
             id?: string | null;
             blockName?: string | null;
             blockType: 'select';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'state';
           }
         | {
             name: string;
@@ -777,12 +1561,63 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactPersonBlock".
+ */
+export interface ContactPersonBlock {
+  heading?: string | null;
+  people?:
+    | {
+        name: string;
+        role?: string | null;
+        image?: (number | null) | Media;
+        phone?: string | null;
+        email?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactPerson';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
   id: number;
   /**
-   * You will need to rebuild the website when changing this field.
+   * Alter Pfad mit Schrägstrichen, z. B. /alte-seite/
    */
   from: string;
   to?: {
@@ -795,9 +1630,14 @@ export interface Redirect {
       | ({
           relationTo: 'posts';
           value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
         } | null);
     url?: string | null;
   };
+  type: '301' | '302';
   updatedAt: string;
   createdAt: string;
 }
@@ -812,37 +1652,6 @@ export interface FormSubmission {
     | {
         field: string;
         value: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search".
- */
-export interface Search {
-  id: number;
-  title?: string | null;
-  priority?: number | null;
-  doc: {
-    relationTo: 'posts';
-    value: number | Post;
-  };
-  slug?: string | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    image?: (number | null) | Media;
-  };
-  categories?:
-    | {
-        relationTo?: string | null;
-        categoryID?: string | null;
-        title?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -974,12 +1783,24 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'customers';
+        value: number | Customer;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
       } | null)
     | ({
         relationTo: 'users';
@@ -996,10 +1817,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'form-submissions';
         value: number | FormSubmission;
-      } | null)
-    | ({
-        relationTo: 'search';
-        value: number | Search;
       } | null)
     | ({
         relationTo: 'payload-folders';
@@ -1053,11 +1870,105 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  hero?:
+  layout?:
+    | T
+    | {
+        hero?: T | HeroBlockSelect<T>;
+        statement?: T | StatementBlockSelect<T>;
+        text?: T | TextBlockSelect<T>;
+        prose?: T | ProseBlockSelect<T>;
+        mediaText?: T | MediaTextBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        featureGrid?: T | FeatureGridBlockSelect<T>;
+        linkList?: T | LinkListBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        collectionFeed?: T | CollectionFeedBlockSelect<T>;
+        callToAction?: T | CallToActionBlockSelect<T>;
+        pricing?: T | PricingBlockSelect<T>;
+        eventCard?: T | EventCardBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        contactPerson?: T | ContactPersonBlockSelect<T>;
+        projectIntro?: T | ProjectIntroBlockSelect<T>;
+        projectReveal?: T | ProjectRevealBlockSelect<T>;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        noindex?: T;
+      };
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  parent?: T;
+  breadcrumbs?:
+    | T
+    | {
+        doc?: T;
+        url?: T;
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock_select".
+ */
+export interface HeroBlockSelect<T extends boolean = true> {
+  variant?: T;
+  title?: T;
+  tagline?: T;
+  textColumns?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  aside?: T;
+  showProjectBadge?: T;
+  background?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatementBlock_select".
+ */
+export interface StatementBlockSelect<T extends boolean = true> {
+  text?: T;
+  link?:
     | T
     | {
         type?: T;
-        richText?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextBlock_select".
+ */
+export interface TextBlockSelect<T extends boolean = true> {
+  layout?: T;
+  label?: T;
+  heading?: T;
+  badge?: T;
+  columns?:
+    | T
+    | {
+        content?: T;
         links?:
           | T
           | {
@@ -1069,41 +1980,11 @@ export interface PagesSelect<T extends boolean = true> {
                     reference?: T;
                     url?: T;
                     label?: T;
-                    appearance?: T;
                   };
               id?: T;
             };
-        media?: T;
+        id?: T;
       };
-  layout?:
-    | T
-    | {
-        cta?: T | CallToActionBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        mediaBlock?: T | MediaBlockSelect<T>;
-        archive?: T | ArchiveBlockSelect<T>;
-        formBlock?: T | FormBlockSelect<T>;
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  publishedAt?: T;
-  generateSlug?: T;
-  slug?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock_select".
- */
-export interface CallToActionBlockSelect<T extends boolean = true> {
-  richText?: T;
   links?:
     | T
     | {
@@ -1115,23 +1996,102 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
-              appearance?: T;
             };
         id?: T;
       };
+  tone?: T;
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock_select".
+ * via the `definition` "ProseBlock_select".
  */
-export interface ContentBlockSelect<T extends boolean = true> {
-  columns?:
+export interface ProseBlockSelect<T extends boolean = true> {
+  content?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaTextBlock_select".
+ */
+export interface MediaTextBlockSelect<T extends boolean = true> {
+  heading?: T;
+  content?: T;
+  links?:
     | T
     | {
-        size?: T;
-        richText?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  image?: T;
+  imagePosition?: T;
+  tone?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AccordionBlock_select".
+ */
+export interface AccordionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        meta?: T;
+        content?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  openFirst?: T;
+  structuredData?: T;
+  tone?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureGridBlock_select".
+ */
+export interface FeatureGridBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  style?: T;
+  columns?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        badge?: T;
+        text?: T;
         enableLink?: T;
         link?:
           | T
@@ -1141,33 +2101,190 @@ export interface ContentBlockSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
-              appearance?: T;
             };
         id?: T;
       };
+  tone?: T;
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock_select".
+ * via the `definition` "LinkListBlock_select".
  */
-export interface MediaBlockSelect<T extends boolean = true> {
-  media?: T;
+export interface LinkListBlockSelect<T extends boolean = true> {
+  layout?: T;
+  heading?: T;
+  intro?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  tone?: T;
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock_select".
+ * via the `definition` "GalleryBlock_select".
  */
-export interface ArchiveBlockSelect<T extends boolean = true> {
-  introContent?: T;
+export interface GalleryBlockSelect<T extends boolean = true> {
+  layout?: T;
+  label?: T;
+  labelLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CollectionFeedBlock_select".
+ */
+export interface CollectionFeedBlockSelect<T extends boolean = true> {
+  source?: T;
   populateBy?: T;
-  relationTo?: T;
   categories?: T;
+  selectedProjects?: T;
+  selectedPosts?: T;
+  selectedCustomers?: T;
   limit?: T;
-  selectedDocs?: T;
+  layout?: T;
+  imageAspect?: T;
+  shuffle?: T;
+  headingStyle?: T;
+  heading?: T;
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  tone?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock_select".
+ */
+export interface CallToActionBlockSelect<T extends boolean = true> {
+  tone?: T;
+  useDefaults?: T;
+  heading?: T;
+  text?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  showContact?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingBlock_select".
+ */
+export interface PricingBlockSelect<T extends boolean = true> {
+  heading?: T;
+  plans?:
+    | T
+    | {
+        name?: T;
+        label?: T;
+        description?: T;
+        priceMonthly?: T;
+        priceYearly?: T;
+        included?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        excluded?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  note?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventCardBlock_select".
+ */
+export interface EventCardBlockSelect<T extends boolean = true> {
+  heading?: T;
+  dates?: T;
+  text?: T;
+  highlight?: T;
+  highlightText?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  image?: T;
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
@@ -1177,8 +2294,71 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
  */
 export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
-  enableIntro?: T;
-  introContent?: T;
+  heading?: T;
+  intro?: T;
+  appearance?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactPersonBlock_select".
+ */
+export interface ContactPersonBlockSelect<T extends boolean = true> {
+  heading?: T;
+  people?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        image?: T;
+        phone?: T;
+        email?: T;
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProjectIntroBlock_select".
+ */
+export interface ProjectIntroBlockSelect<T extends boolean = true> {
+  label?: T;
+  imageOne?: T;
+  heading?: T;
+  content?: T;
+  imageTwo?: T;
+  imageThree?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProjectRevealBlock_select".
+ */
+export interface ProjectRevealBlockSelect<T extends boolean = true> {
+  label?: T;
+  enableLabelLink?: T;
+  labelLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  imageOne?: T;
+  heading?: T;
+  contentOne?: T;
+  contentTwo?: T;
+  imageTwo?: T;
+  imageThree?: T;
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
@@ -1189,29 +2369,111 @@ export interface FormBlockSelect<T extends boolean = true> {
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
   heroImage?: T;
+  excerpt?: T;
   content?: T;
-  relatedPosts?: T;
-  categories?: T;
   meta?:
     | T
     | {
         title?: T;
         image?: T;
         description?: T;
+        noindex?: T;
       };
+  category?: T;
   publishedAt?: T;
-  authors?: T;
-  populatedAuthors?:
+  readingTime?: T;
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  archiveTitle?: T;
+  description?: T;
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  parent?: T;
+  breadcrumbs?:
     | T
     | {
+        doc?: T;
+        url?: T;
+        label?: T;
         id?: T;
-        name?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  excerpt?: T;
+  coverImage?: T;
+  layout?:
+    | T
+    | {
+        gallery?: T | GalleryBlockSelect<T>;
+        projectIntro?: T | ProjectIntroBlockSelect<T>;
+        projectReveal?: T | ProjectRevealBlockSelect<T>;
+        text?: T | TextBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        linkList?: T | LinkListBlockSelect<T>;
+        mediaText?: T | MediaTextBlockSelect<T>;
+        callToAction?: T | CallToActionBlockSelect<T>;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        noindex?: T;
+      };
+  tags?: T;
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers_select".
+ */
+export interface CustomersSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  location?: T;
+  website?: T;
+  logo?: T;
+  featured?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  title?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
-  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1238,16 +2500,6 @@ export interface MediaSelect<T extends boolean = true> {
     | T
     | {
         thumbnail?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        square?:
           | T
           | {
               url?: T;
@@ -1311,26 +2563,6 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  generateSlug?: T;
-  slug?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -1366,6 +2598,7 @@ export interface RedirectsSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
       };
+  type?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1386,16 +2619,6 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               required?: T;
               defaultValue?: T;
-              id?: T;
-              blockName?: T;
-            };
-        country?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              required?: T;
               id?: T;
               blockName?: T;
             };
@@ -1442,16 +2665,6 @@ export interface FormsSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-        state?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
               required?: T;
               id?: T;
               blockName?: T;
@@ -1513,33 +2726,6 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
     | {
         field?: T;
         value?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search_select".
- */
-export interface SearchSelect<T extends boolean = true> {
-  title?: T;
-  priority?: T;
-  doc?: T;
-  slug?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
-  categories?:
-    | T
-    | {
-        relationTo?: T;
-        categoryID?: T;
-        title?: T;
         id?: T;
       };
   updatedAt?: T;
@@ -1634,7 +2820,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
-  navItems?:
+  /**
+   * Wird auf großen Bildschirmen direkt im Kopfbereich angezeigt.
+   */
+  mainNav?:
     | {
         link: {
           type?: ('reference' | 'custom') | null;
@@ -1647,13 +2836,75 @@ export interface Header {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
               } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
           url?: string | null;
           label: string;
         };
         id?: string | null;
       }[]
     | null;
+  /**
+   * Weitere Links im aufklappbaren Menü.
+   */
+  menuNav?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Z. B. „Projekt starten“, erscheint unten im aufklappbaren Menü.
+   */
+  cta?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    label?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1663,7 +2914,7 @@ export interface Header {
  */
 export interface Footer {
   id: number;
-  navItems?:
+  socialLinks?:
     | {
         link: {
           type?: ('reference' | 'custom') | null;
@@ -1676,7 +2927,72 @@ export interface Footer {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
               } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Formular für die Newsletteranmeldung (wird einzeilig dargestellt).
+   */
+  newsletterForm?: (number | null) | Form;
+  footerNav?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  legalLinks?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
           url?: string | null;
           label: string;
         };
@@ -1688,10 +3004,164 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  companyName: string;
+  street?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  /**
+   * Z. B. 07171 876 22 99
+   */
+  phone?: string | null;
+  email?: string | null;
+  projectCta?: {
+    heading?: string | null;
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    link?: {
+      type?: ('reference' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: 'projects';
+            value: number | Project;
+          } | null);
+      /**
+       * Z. B. https://…, /pfad/, mailto:… oder tel:…
+       */
+      url?: string | null;
+      label?: string | null;
+    };
+  };
+  projectBadgeLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
-  navItems?:
+  mainNav?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  menuNav?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  socialLinks?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  newsletterForm?: T;
+  footerNav?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  legalLinks?:
     | T
     | {
         link?:
@@ -1711,12 +3181,20 @@ export interface HeaderSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer_select".
+ * via the `definition` "settings_select".
  */
-export interface FooterSelect<T extends boolean = true> {
-  navItems?:
+export interface SettingsSelect<T extends boolean = true> {
+  companyName?: T;
+  street?: T;
+  postalCode?: T;
+  city?: T;
+  phone?: T;
+  email?: T;
+  projectCta?:
     | T
     | {
+        heading?: T;
+        text?: T;
         link?:
           | T
           | {
@@ -1726,7 +3204,14 @@ export interface FooterSelect<T extends boolean = true> {
               url?: T;
               label?: T;
             };
-        id?: T;
+      };
+  projectBadgeLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1758,6 +3243,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'posts';
           value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
         } | null);
     global?: string | null;
     user?: {
@@ -1766,42 +3255,6 @@ export interface TaskSchedulePublish {
     } | null;
   };
   output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BannerBlock".
- */
-export interface BannerBlock {
-  style: 'info' | 'warning' | 'error' | 'success';
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'banner';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CodeBlock".
- */
-export interface CodeBlock {
-  language?: ('typescript' | 'javascript' | 'css') | null;
-  code: string;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'code';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
