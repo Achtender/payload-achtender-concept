@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Zum Inhalt springen
         </a>
-        <AdminBar adminBarProps={{ preview: isEnabled }} />
+        <AdminBar preview={isEnabled} />
         <SiteHeader />
         <main id="main" className="wp-main">
           {children}

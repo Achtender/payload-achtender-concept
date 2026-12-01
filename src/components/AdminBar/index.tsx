@@ -1,64 +1,94 @@
 'use client'
 
-import type { PayloadAdminBarProps, PayloadMeUser } from '@payloadcms/admin-bar'
-
-import { PayloadAdminBar } from '@payloadcms/admin-bar'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useState } from 'react'
+import React, { useEffect, useState, useSyncExternalStore } from 'react'
 
-import { getClientSideURL } from '@/utilities/getURL'
-import { cn } from '@/utilities/ui'
+import { adminBarStore } from './store'
 
-import './index.scss'
+const labels = {
+  pages: { singular: 'Seite', create: 'Neue Seite' },
+  posts: { singular: 'Beitrag', create: 'Neuer Beitrag' },
+  projects: { singular: 'Projekt', create: 'Neues Projekt' },
+  categories: { singular: 'Kategorie', create: 'Neue Kategorie' },
+} as const
 
-const Title: React.FC = () => <span>Dashboard</span>
+type User = { id: number | string; email: string; name?: string | null }
 
-/** Bar with edit and preview controls, only visible to logged-in editors. */
-export const AdminBar: React.FC<{
-  adminBarProps?: PayloadAdminBarProps
-}> = ({ adminBarProps }) => {
-  const [show, setShow] = useState(false)
+const linkClassName = 'whitespace-nowrap text-white/90 hover:text-white hover:underline'
+
+/**
+ * Bar with links to the admin panel, only visible to logged-in editors.
+ * Replaces @payloadcms/admin-bar, whose labels are English only.
+ */
+export function AdminBar({ preview }: { preview?: boolean }) {
   const router = useRouter()
+  const [user, setUser] = useState<User | null>(null)
+  const document = useSyncExternalStore(adminBarStore.subscribe, adminBarStore.get, () => null)
 
-  const onAuthChange = React.useCallback((user: PayloadMeUser) => {
-    setShow(Boolean(user?.id))
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/users/me/', { credentials: 'include', signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { user?: User | null } | null) => setUser(data?.user ?? null))
+      .catch(() => null)
+    return () => controller.abort()
   }, [])
 
+  if (!user) return null
+
+  const collection = document?.collection ?? 'pages'
+  const label = labels[collection]
+
+  const exitPreview = async () => {
+    await fetch('/next/exit-preview/')
+    router.refresh()
+  }
+
   return (
-    <div
-      className={cn('admin-bar bg-black py-2 text-white', {
-        block: show,
-        hidden: !show,
-      })}
-    >
+    <div className="bg-black py-2 text-sm text-white max-sm:hidden">
       <div className="wp-section py-0!">
-        <div className="wp-row">
-          <PayloadAdminBar
-            {...adminBarProps}
-            className="py-2 text-white"
-            classNames={{
-              controls: 'font-medium text-white',
-              logo: 'text-white',
-              user: 'text-white',
-            }}
-            cmsURL={getClientSideURL()}
-            collectionSlug="pages"
-            collectionLabels={{ plural: 'Seiten', singular: 'Seite' }}
-            logo={<Title />}
-            onAuthChange={onAuthChange}
-            onPreviewExit={() => {
-              fetch('/next/exit-preview/').then(() => {
-                router.push('/')
-                router.refresh()
-              })
-            }}
-            style={{
-              backgroundColor: 'transparent',
-              padding: 0,
-              position: 'relative',
-              zIndex: 'unset',
-            }}
-          />
+        <div className="wp-row flex-row! items-center gap-4!">
+          <Link
+            prefetch={false}
+            href="/admin/"
+            className="font-semibold whitespace-nowrap hover:underline"
+          >
+            Dashboard
+          </Link>
+          <Link
+            prefetch={false}
+            href={`/admin/collections/users/${user.id}/`}
+            className="truncate text-white/70 hover:text-white"
+          >
+            {user.name || user.email}
+          </Link>
+          <div className="ml-auto flex items-center gap-4">
+            {document ? (
+              <Link
+                prefetch={false}
+                href={`/admin/collections/${document.collection}/${document.id}/`}
+                className={linkClassName}
+              >
+                {label.singular} bearbeiten
+              </Link>
+            ) : null}
+            <Link
+              prefetch={false}
+              href={`/admin/collections/${collection}/create/`}
+              className={linkClassName}
+            >
+              {label.create}
+            </Link>
+            {preview ? (
+              <button type="button" onClick={exitPreview} className={linkClassName}>
+                Vorschau beenden
+              </button>
+            ) : null}
+            <Link prefetch={false} href="/admin/logout/" className={linkClassName}>
+              Abmelden
+            </Link>
+          </div>
         </div>
       </div>
     </div>

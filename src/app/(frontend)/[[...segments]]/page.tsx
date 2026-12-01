@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { AdminBarDocument } from '@/components/AdminBar/AdminBarDocument'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { FooterCta } from '@/components/layout/FooterCta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
@@ -81,6 +82,10 @@ export default async function Page({ params }: Args) {
   return (
     <>
       {draft ? <LivePreviewListener /> : null}
+      <AdminBarDocument
+        collection={match.type === 'category' ? 'categories' : `${match.type}s`}
+        id={match.doc.id}
+      />
 
       {match.type === 'page' ? (
         <article>
