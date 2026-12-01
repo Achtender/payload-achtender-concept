@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation'
 import React from 'react'
 
-import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { HintStartProject } from '@/components/brand/HintStartProject'
 import { type BreadcrumbItem, Breadcrumbs } from '@/components/Breadcrumbs'
 import { PostCard } from '@/components/cards/PostCard'
@@ -73,14 +72,6 @@ export async function CategoryView({
           />
         </div>
       </section>
-
-      <CallToActionBlock
-        blockType="callToAction"
-        tone="dark"
-        useDefaults
-        showContact
-        context={{ index: 99 }}
-      />
     </>
   )
 }

@@ -147,11 +147,43 @@
 @layer utilities {
   .prose,
   .prose ::marker {
-    @apply font-medium text-foreground;
+    @apply font-medium;
+  }
+
+  /* Typography colours follow the site tokens (black text, red links). */
+  .prose {
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-lead: var(--foreground);
+    --tw-prose-links: var(--primary);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-counters: var(--foreground);
+    --tw-prose-bullets: var(--foreground);
+    --tw-prose-quotes: var(--foreground);
+    --tw-prose-quote-borders: var(--foreground);
+    --tw-prose-hr: var(--border);
+    --tw-prose-invert-body: #fff;
+    --tw-prose-invert-headings: #fff;
+    --tw-prose-invert-links: #fff;
+    --tw-prose-invert-bold: #fff;
+    --tw-prose-invert-counters: #fff;
+    --tw-prose-invert-bullets: #fff;
+    --tw-prose-invert-quotes: #fff;
+    color: var(--tw-prose-body);
+  }
+
+  .prose.prose-invert {
+    --tw-prose-body: var(--tw-prose-invert-body);
+    --tw-prose-headings: var(--tw-prose-invert-headings);
+    --tw-prose-links: var(--tw-prose-invert-links);
+    --tw-prose-bold: var(--tw-prose-invert-bold);
+    --tw-prose-counters: var(--tw-prose-invert-counters);
+    --tw-prose-bullets: var(--tw-prose-invert-bullets);
+    --tw-prose-quotes: var(--tw-prose-invert-quotes);
   }
 
   .prose a {
-    @apply text-primary underline-offset-2;
+    @apply underline-offset-2;
   }
 
   .wp-main,

@@ -1,11 +1,11 @@
 import React from 'react'
 
-import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { type BreadcrumbItem, Breadcrumbs } from '@/components/Breadcrumbs'
 import { PostCard, postMeta } from '@/components/cards/PostCard'
 import { PostCarousel } from '@/components/cards/PostCarousel'
 import RichText from '@/components/RichText'
 import type { Post } from '@/payload-types'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { getServerSideURL } from '@/utilities/getURL'
 import { toHref } from '@/utilities/paths'
 import { getPosts } from '@/utilities/queries'
@@ -33,7 +33,7 @@ export async function PostView({
     datePublished: post.publishedAt ?? post.createdAt,
     dateModified: post.updatedAt,
     mainEntityOfPage: `${getServerSideURL()}${toHref(post.path)}`,
-    image: image?.url ? `${getServerSideURL()}${image.url}` : undefined,
+    image: image?.url ? `${getServerSideURL()}${getMediaUrl(image.url)}` : undefined,
     publisher: { '@type': 'Organization', name: 'Achtender GmbH' },
   }
 
@@ -80,14 +80,6 @@ export async function PostView({
           </div>
         </section>
       ) : null}
-
-      <CallToActionBlock
-        blockType="callToAction"
-        tone="dark"
-        useDefaults
-        showContact
-        context={{ index: 99 }}
-      />
 
       <script
         type="application/ld+json"

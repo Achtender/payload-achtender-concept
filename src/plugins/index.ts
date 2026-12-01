@@ -7,6 +7,7 @@ import { FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical
 import type { Plugin } from 'payload'
 
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
+import { CheckboxGroupField } from './formFields'
 import { getServerSideURL } from '@/utilities/getURL'
 import { toHref } from '@/utilities/paths'
 
@@ -60,6 +61,7 @@ export const plugins: Plugin[] = [
       payment: false,
       country: false,
       state: false,
+      checkboxGroup: CheckboxGroupField,
     },
     formOverrides: {
       labels: { singular: 'Formular', plural: 'Formulare' },

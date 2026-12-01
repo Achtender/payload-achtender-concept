@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { pageBlocks } from '@/blocks'
-import { pathField, publishedAtField, seoTab, slugField } from '@/fields/common'
+import { nestedFields, pathField, publishedAtField, seoTab, slugField } from '@/fields/common'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidateSite'
 import { setHierarchicalPath } from '@/hooks/setPath'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
@@ -66,8 +66,19 @@ export const Pages: CollectionConfig<'pages'> = {
         seoTab(),
       ],
     },
+    {
+      name: 'showProjectCta',
+      type: 'checkbox',
+      label: 'Projektanfrage über dem Fußbereich zeigen',
+      defaultValue: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Der schwarze Abschnitt „Bereit für den nächsten Schritt?“ am Seitenende.',
+      },
+    },
     publishedAtField(),
     slugField({ unique: false }),
+    ...nestedFields('pages', 'Übergeordnete Seite'),
     pathField(),
   ],
   hooks: {

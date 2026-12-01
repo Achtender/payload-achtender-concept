@@ -61,7 +61,7 @@ export async function CallToActionBlock({
             {body ? (
               <div className="grid grid-cols-2 gap-6 md:grid-cols-12">
                 <div className="col-span-2 md:col-span-8 lg:col-span-6">
-                  <RichText data={body} className={cn(isDark && 'text-white')} />
+                  <RichText data={body} className={cn(isDark && 'prose-invert')} />
                 </div>
               </div>
             ) : null}

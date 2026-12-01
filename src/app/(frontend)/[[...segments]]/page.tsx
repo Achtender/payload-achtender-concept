@@ -1,15 +1,17 @@
 import type { Metadata } from 'next'
 import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { FooterCta } from '@/components/layout/FooterCta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { getBreadcrumbs, getCategoryTreeIds } from '@/utilities/breadcrumbs'
 import { generateMeta } from '@/utilities/generateMeta'
+import { findRedirect } from '@/utilities/getRedirects'
 import { normalizePath, PAGINATION_SEGMENT } from '@/utilities/paths'
 import { POSTS_PER_ARCHIVE_PAGE, resolveRoute } from '@/utilities/resolveRoute'
 import { CategoryView } from '@/views/CategoryView'
@@ -63,18 +65,21 @@ export default async function Page({ params }: Args) {
   const { segments } = await params
   const path = toPath(segments)
 
-  const match = await resolveRoute(path, draft)
-
-  if (!match) {
-    return <PayloadRedirects url={path} />
+  // Redirects from the "Weiterleitungen" collection win, also over existing pages
+  // (e.g. when a page was replaced). They run before rendering to send a real HTTP redirect.
+  const redirectTo = await findRedirect(path)
+  if (redirectTo) {
+    if (redirectTo.permanent) permanentRedirect(redirectTo.target)
+    redirect(redirectTo.target)
   }
+
+  const match = await resolveRoute(path, draft)
+  if (!match) notFound()
 
   const breadcrumbs = await getBreadcrumbs(match)
 
   return (
     <>
-      {/* Redirects also apply to existing pages, e.g. when a page was moved. */}
-      <PayloadRedirects disableNotFound url={path} />
       {draft ? <LivePreviewListener /> : null}
 
       {match.type === 'page' ? (
@@ -103,6 +108,8 @@ export default async function Page({ params }: Args) {
           breadcrumbs={breadcrumbs}
         />
       ) : null}
+
+      {match.type !== 'page' || match.doc.showProjectCta !== false ? <FooterCta /> : null}
     </>
   )
 }

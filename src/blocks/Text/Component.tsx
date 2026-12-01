@@ -23,7 +23,7 @@ export function TextBlock({
       <div className={className}>
         {columns!.map((column, index) => (
           <div key={column.id ?? index} className="flex flex-col gap-4">
-            <RichText data={column.content} className={cn(isDark && 'prose-invert text-white')} />
+            <RichText data={column.content} className={cn(isDark && 'prose-invert')} />
             <CMSLinkList links={column.links} className="flex flex-col items-start gap-3" />
           </div>
         ))}

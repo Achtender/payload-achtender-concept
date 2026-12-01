@@ -2,7 +2,7 @@ import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
-import { pathField, slugField } from '@/fields/common'
+import { nestedFields, pathField, slugField } from '@/fields/common'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidateSite'
 import { setHierarchicalPath } from '@/hooks/setPath'
 
@@ -51,6 +51,8 @@ export const Categories: CollectionConfig<'categories'> = {
     title: true,
     slug: true,
     path: true,
+    // Used for the breadcrumbs of posts.
+    breadcrumbs: true,
   },
   admin: {
     group: 'Aktuelles',
@@ -83,6 +85,7 @@ export const Categories: CollectionConfig<'categories'> = {
       },
     },
     slugField(),
+    ...nestedFields('categories', 'Übergeordnete Kategorie'),
     pathField(),
   ],
   hooks: {

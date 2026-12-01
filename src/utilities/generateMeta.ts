@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { headlineToPlainText } from '@/components/RichText'
 import type { Media } from '@/payload-types'
+import { getMediaUrl } from './getMediaUrl'
 import { getServerSideURL } from './getURL'
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { toHref } from './paths'
@@ -11,9 +12,17 @@ const SITE_NAME = 'Achtender'
 
 const imageUrl = (image: Media | number | null | undefined) => {
   if (!image || typeof image !== 'object') return undefined
-  const url = image.sizes?.og?.url || image.url
+  const url = getMediaUrl(image.sizes?.og?.url || image.url)
   if (!url) return undefined
   return /^https?:\/\//.test(url) ? url : `${getServerSideURL()}${url}`
+}
+
+/** Shortens text at a word boundary, e.g. for meta descriptions. */
+const truncate = (text: string | null | undefined, maxLength: number) => {
+  const value = (text || '').replace(/\s+/g, ' ').trim()
+  if (value.length <= maxLength) return value
+  const cut = value.slice(0, maxLength - 1)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), maxLength / 2)).replace(/[\s,;:–-]+$/, '')}…`
 }
 
 type Meta = {
@@ -40,11 +49,10 @@ export const generateMeta = (match: RouteMatch | null): Metadata => {
   switch (match.type) {
     case 'page': {
       const hero = match.doc.layout?.find((block) => block.blockType === 'hero')
-      if (hero?.blockType === 'hero' && hero.textColumns?.[0]?.text) {
-        fallbackDescription = hero.textColumns[0].text
-      }
-      if (match.doc.path === '/' && hero?.blockType === 'hero') {
-        fallbackTitle = headlineToPlainText(hero.title) || fallbackTitle
+      if (hero?.blockType === 'hero') {
+        fallbackDescription =
+          hero.textColumns?.[0]?.text ||
+          (hero.variant === 'excerpt' ? headlineToPlainText(hero.title) : hero.tagline)
       }
       break
     }
@@ -66,7 +74,7 @@ export const generateMeta = (match: RouteMatch | null): Metadata => {
   // The SEO plugin generates titles with the site name already appended.
   const metaTitle = meta.title?.replace(new RegExp(`\\s*[–|-]\\s*${SITE_NAME}$`), '')
   const title = metaTitle || fallbackTitle
-  const description = (meta.description || fallbackDescription || '').slice(0, 300) || undefined
+  const description = meta.description || truncate(fallbackDescription, 160) || undefined
   const ogImage = imageUrl(meta.image ?? fallbackImage)
   const isHome = path === '/'
   const pageNumber = match.type === 'category' ? match.pageNumber : 1

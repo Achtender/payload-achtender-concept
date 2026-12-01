@@ -197,6 +197,10 @@ export interface Page {
     description?: string | null;
     noindex?: boolean | null;
   };
+  /**
+   * Der schwarze Abschnitt „Bereit für den nächsten Schritt?“ am Seitenende.
+   */
+  showProjectCta?: boolean | null;
   publishedAt?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -204,9 +208,8 @@ export interface Page {
   generateSlug?: boolean | null;
   slug: string;
   /**
-   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   * Bestimmt die URL, z. B. /digitale-loesungen/<slug>/
    */
-  path?: string | null;
   parent?: (number | null) | Page;
   breadcrumbs?:
     | {
@@ -216,6 +219,10 @@ export interface Page {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   */
+  path?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -507,9 +514,8 @@ export interface Category {
   generateSlug?: boolean | null;
   slug: string;
   /**
-   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   * Bestimmt die URL, z. B. /digitale-loesungen/<slug>/
    */
-  path?: string | null;
   parent?: (number | null) | Category;
   breadcrumbs?:
     | {
@@ -519,6 +525,10 @@ export interface Category {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   */
+  path?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1189,7 +1199,7 @@ export interface CollectionFeedBlock {
   layout?: ('grid' | 'carousel' | 'featured') | null;
   imageAspect?: ('video' | 'square') | null;
   /**
-   * Mischt die Kunden bei jedem Seitenaufruf neu.
+   * Zeigt bei jedem Seitenaufruf eine neue, zufällige Auswahl (die Anzahl begrenzt die Auswahl).
    */
   shuffle?: boolean | null;
   headingStyle?: ('label' | 'heading' | 'none') | null;
@@ -1507,6 +1517,21 @@ export interface Form {
             id?: string | null;
             blockName?: string | null;
             blockType: 'textarea';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            options?:
+              | {
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'checkboxGroup';
           }
       )[]
     | null;
@@ -1899,10 +1924,10 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
         noindex?: T;
       };
+  showProjectCta?: T;
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
-  path?: T;
   parent?: T;
   breadcrumbs?:
     | T
@@ -1912,6 +1937,7 @@ export interface PagesSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  path?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2399,7 +2425,6 @@ export interface CategoriesSelect<T extends boolean = true> {
   description?: T;
   generateSlug?: T;
   slug?: T;
-  path?: T;
   parent?: T;
   breadcrumbs?:
     | T
@@ -2409,6 +2434,7 @@ export interface CategoriesSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  path?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2688,6 +2714,22 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               defaultValue?: T;
               required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        checkboxGroup?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };

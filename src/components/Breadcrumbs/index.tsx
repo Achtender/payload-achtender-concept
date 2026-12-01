@@ -25,11 +25,14 @@ export function Breadcrumbs({ items, className }: Props) {
       className={cn('mt-8 text-sm md:mt-10 lg:mt-24', className)}
     >
       {/* Small screens: link to the parent page only */}
+      {/* The wrapper carries `sm:hidden`, `.wp-hint` would override it with `display: flex`. */}
       {parent?.href ? (
-        <Link href={parent.href} className="wp-hint gap-2 sm:hidden">
-          <span aria-hidden>←</span>
-          <span className="truncate">{parent.label}</span>
-        </Link>
+        <div className="sm:hidden">
+          <Link href={parent.href} className="wp-hint gap-2">
+            <span aria-hidden>←</span>
+            <span className="truncate">{parent.label}</span>
+          </Link>
+        </div>
       ) : null}
 
       <ol

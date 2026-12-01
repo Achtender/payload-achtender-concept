@@ -1,5 +1,6 @@
 import type { Field, Tab, TextField } from 'payload'
 import { slugField as payloadSlugField } from 'payload'
+import { createBreadcrumbsField, createParentField } from '@payloadcms/plugin-nested-docs'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -22,6 +23,24 @@ export const pathField = (): TextField => ({
     description: 'Wird automatisch aus Slug und übergeordneten Seiten berechnet.',
   },
 })
+
+/**
+ * Parent and breadcrumbs of the nested-docs plugin, defined here to place them
+ * in the sidebar and hide the generated breadcrumbs from editors.
+ */
+export const nestedFields = (relationTo: 'pages' | 'categories', parentLabel: string): Field[] => [
+  createParentField(relationTo, {
+    label: parentLabel,
+    admin: {
+      position: 'sidebar',
+      description: 'Bestimmt die URL, z. B. /digitale-loesungen/<slug>/',
+    },
+  }),
+  createBreadcrumbsField(relationTo, {
+    label: 'Breadcrumbs',
+    admin: { hidden: true },
+  }),
+]
 
 /** Slug that transliterates German umlauts. */
 export const slugField = ({ unique = true }: { unique?: boolean } = {}): Field =>

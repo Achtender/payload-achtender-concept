@@ -142,11 +142,12 @@ export const CollectionFeed: Block = {
     {
       name: 'shuffle',
       type: 'checkbox',
-      label: 'Zufällige Reihenfolge',
+      label: 'Zufällige Auswahl',
       defaultValue: false,
       admin: {
-        condition: when((data) => data.source === 'customers'),
-        description: 'Mischt die Kunden bei jedem Seitenaufruf neu.',
+        condition: when((data) => data.source !== 'posts'),
+        description:
+          'Zeigt bei jedem Seitenaufruf eine neue, zufällige Auswahl (die Anzahl begrenzt die Auswahl).',
       },
     },
     {

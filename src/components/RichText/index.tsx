@@ -61,7 +61,7 @@ export default function RichText({ data, className, enableProse = true }: Props)
       data={data}
       className={cn(
         'payload-richtext',
-        enableProse && 'prose max-w-none text-base text-foreground prose-headings:font-bold',
+        enableProse && 'prose max-w-none text-base prose-headings:font-bold',
         className,
       )}
     />

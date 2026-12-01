@@ -1,9 +1,10 @@
 import React from 'react'
 
-import { CustomersGrid } from '@/components/cards/CustomersGrid'
+import { CustomerTile } from '@/components/cards/CustomerTile'
 import { PostCard } from '@/components/cards/PostCard'
 import { PostCarousel } from '@/components/cards/PostCarousel'
 import { ProjectCard } from '@/components/cards/ProjectCard'
+import { ShuffleList } from '@/components/cards/ShuffleList'
 import { CMSLink } from '@/components/Link'
 import type { CollectionFeedBlock as CollectionFeedBlockProps } from '@/payload-types'
 import { getCustomers, getPosts, getProjects, relationIds } from '@/utilities/queries'
@@ -62,19 +63,23 @@ async function renderFeed(props: Props): Promise<React.ReactNode> {
   const { source, populateBy, limit } = props
   const isSelection = populateBy === 'selection'
 
+  // A random selection needs all candidates, the list picks `limit` of them in the browser.
+  const shuffle = Boolean(props.shuffle) && !isSelection
+  const queryLimit = shuffle ? undefined : (limit ?? undefined)
+
   if (source === 'projects') {
     const projects = await getProjects({
       ids: isSelection ? relationIds(props.selectedProjects) : undefined,
-      limit: limit ?? undefined,
+      limit: queryLimit,
     })
     if (!projects.length) return null
 
     return (
-      <ul className="page-pattern-grid">
+      <ShuffleList className="page-pattern-grid" limit={limit} shuffle={shuffle}>
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
-      </ul>
+      </ShuffleList>
     )
   }
 
@@ -82,11 +87,21 @@ async function renderFeed(props: Props): Promise<React.ReactNode> {
     const customers = await getCustomers({
       ids: isSelection ? relationIds(props.selectedCustomers) : undefined,
       featured: populateBy === 'featured',
-      limit: limit ?? undefined,
+      limit: queryLimit,
     })
     if (!customers.length) return null
 
-    return <CustomersGrid customers={customers} shuffle={props.shuffle} />
+    return (
+      <ShuffleList
+        className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4"
+        limit={limit}
+        shuffle={shuffle}
+      >
+        {customers.map((customer) => (
+          <CustomerTile key={customer.id} customer={customer} />
+        ))}
+      </ShuffleList>
+    )
   }
 
   // posts

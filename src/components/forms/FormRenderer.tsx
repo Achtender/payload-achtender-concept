@@ -14,7 +14,7 @@ import { cn } from '@/utilities/ui'
 import { FORM_SUBMIT_ENDPOINT, HONEYPOT_FIELD } from './config'
 
 type FormField = NonNullable<Form['fields']>[number]
-type Values = Record<string, string | number | boolean | undefined>
+type Values = Record<string, string | number | boolean | string[] | undefined>
 
 type Props = {
   form: Form
@@ -38,7 +38,12 @@ const defaultValues = (fields: FormField[] = []): Values =>
         const value = 'defaultValue' in field ? field.defaultValue : undefined
         return [
           (field as { name: string }).name,
-          value ?? (field.blockType === 'checkbox' ? false : ''),
+          value ??
+            (field.blockType === 'checkbox'
+              ? false
+              : field.blockType === 'checkboxGroup'
+                ? []
+                : ''),
         ]
       }),
   )
@@ -62,7 +67,14 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
     const { [HONEYPOT_FIELD]: honeypot, ...rest } = values
     const submissionData = Object.entries(rest).map(([field, value]) => ({
       field,
-      value: typeof value === 'boolean' ? (value ? 'Ja' : 'Nein') : String(value ?? ''),
+      value:
+        typeof value === 'boolean'
+          ? value
+            ? 'Ja'
+            : 'Nein'
+          : Array.isArray(value)
+            ? value.join(', ')
+            : String(value ?? ''),
     }))
 
     try {
@@ -151,6 +163,58 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
               {errorText(name)}
             </div>
           </div>
+        )
+
+      case 'checkboxGroup':
+        return (
+          <fieldset
+            key={field.id ?? index}
+            className="col-span-12 flex flex-col gap-3"
+            aria-describedby={describedBy}
+          >
+            <legend className="mb-3 text-sm font-semibold">{labelText}</legend>
+            <Controller
+              control={control}
+              name={name}
+              rules={{
+                validate: (value) =>
+                  !required || (Array.isArray(value) && value.length > 0) || 'required',
+              }}
+              render={({ field: { onChange, value } }) => {
+                const selected = Array.isArray(value) ? value : []
+                return (
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+                    {field.options?.map((option, optionIndex) => {
+                      const optionId = `${id}-${optionIndex}`
+                      return (
+                        <div key={option.id ?? optionIndex} className="flex items-center gap-3">
+                          <Checkbox
+                            id={optionId}
+                            checked={selected.includes(option.label)}
+                            onCheckedChange={(checked) =>
+                              onChange(
+                                checked === true
+                                  ? [...selected, option.label]
+                                  : selected.filter((item) => item !== option.label),
+                              )
+                            }
+                          />
+                          <label htmlFor={optionId} className="text-base font-medium">
+                            {option.label}
+                          </label>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )
+              }}
+            />
+            {errors[name] ? (
+              <p id={`${id}-error`} className="text-sm text-destructive">
+                Bitte wählen Sie mindestens eine Option.
+              </p>
+            ) : null}
+          </fieldset>
         )
 
       case 'select':
