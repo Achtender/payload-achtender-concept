@@ -12,7 +12,9 @@ const Checkbox: React.FC<React.ComponentProps<typeof CheckboxPrimitive.Root>> = 
   <CheckboxPrimitive.Root
     data-slot="checkbox"
     className={cn(
-      'peer border-input data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:border-primary ring-ring/10 dark:ring-ring/20 dark:outline-ring/40 outline-ring/50 size-4 shrink-0 rounded-[4px] border shadow-xs transition-[color,box-shadow] focus-visible:ring-4 focus-visible:outline-1 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:focus-visible:ring-0',
+      'peer size-5 shrink-0 border border-black bg-white transition-colors outline-none',
+      'data-[state=checked]:bg-black data-[state=checked]:text-white',
+      'focus-visible:ring-2 focus-visible:ring-black/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive',
       className,
     )}
     {...props}
@@ -21,7 +23,7 @@ const Checkbox: React.FC<React.ComponentProps<typeof CheckboxPrimitive.Root>> = 
       data-slot="checkbox-indicator"
       className="flex items-center justify-center text-current"
     >
-      <Check className="size-3.5" />
+      <Check className="size-4" />
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>
 )

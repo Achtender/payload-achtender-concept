@@ -1,53 +1,65 @@
-import type { Metadata } from 'next'
-
-import { cn } from '@/utilities/ui'
-import { GeistMono } from 'geist/font/mono'
-import { GeistSans } from 'geist/font/sans'
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
+import { draftMode } from 'next/headers'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
-import { Footer } from '@/Footer/Component'
-import { Header } from '@/Header/Component'
-import { Providers } from '@/providers'
-import { InitTheme } from '@/providers/Theme/InitTheme'
+import { SiteFooter } from '@/components/layout/SiteFooter'
+import { SiteHeader } from '@/components/layout/SiteHeader'
+import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { draftMode } from 'next/headers'
 
 import './globals.css'
-import { getServerSideURL } from '@/utilities/getURL'
+
+const satoshi = localFont({
+  src: [
+    { path: './fonts/Satoshi-Variable.woff2', weight: '300 900', style: 'normal' },
+    { path: './fonts/Satoshi-VariableItalic.woff2', weight: '300 900', style: 'italic' },
+  ],
+  variable: '--font-satoshi',
+  display: 'swap',
+})
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en" suppressHydrationWarning>
-      <head>
-        <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
-      </head>
+    <html lang="de" className={satoshi.variable}>
       <body>
-        <Providers>
-          <AdminBar
-            adminBarProps={{
-              preview: isEnabled,
-            }}
-          />
-
-          <Header />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-3 focus:text-base focus:font-bold focus:shadow-lg focus:outline-2 focus:outline-black"
+        >
+          Zum Inhalt springen
+        </a>
+        <AdminBar adminBarProps={{ preview: isEnabled }} />
+        <SiteHeader />
+        <main id="main" className="wp-main">
           {children}
-          <Footer />
-        </Providers>
+        </main>
+        <SiteFooter />
       </body>
     </html>
   )
 }
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#000000',
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-    creator: '@payloadcms',
+  title: {
+    default: 'Achtender – Werbeagentur in Schwäbisch Gmünd',
+    template: '%s – Achtender',
   },
+  description:
+    'Wir entwickeln strategische Kommunikationslösungen, ganzheitliche Markensysteme und sorgen mit kanalübergreifenden Werbekampagnen für Aufmerksamkeit',
+  icons: {
+    icon: [{ url: '/favicon.png', type: 'image/png' }],
+    apple: [{ url: '/icon-192x192.png', type: 'image/png' }],
+  },
+  openGraph: mergeOpenGraph(),
 }

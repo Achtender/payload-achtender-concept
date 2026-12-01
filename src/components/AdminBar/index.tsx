@@ -2,44 +2,22 @@
 
 import type { PayloadAdminBarProps, PayloadMeUser } from '@payloadcms/admin-bar'
 
-import { cn } from '@/utilities/ui'
-import { useSelectedLayoutSegments } from 'next/navigation'
 import { PayloadAdminBar } from '@payloadcms/admin-bar'
-import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+
+import { getClientSideURL } from '@/utilities/getURL'
+import { cn } from '@/utilities/ui'
 
 import './index.scss'
 
-import { getClientSideURL } from '@/utilities/getURL'
-
-const baseClass = 'admin-bar'
-
-const collectionLabels = {
-  pages: {
-    plural: 'Pages',
-    singular: 'Page',
-  },
-  posts: {
-    plural: 'Posts',
-    singular: 'Post',
-  },
-  projects: {
-    plural: 'Projects',
-    singular: 'Project',
-  },
-}
-
 const Title: React.FC = () => <span>Dashboard</span>
 
+/** Bar with edit and preview controls, only visible to logged-in editors. */
 export const AdminBar: React.FC<{
   adminBarProps?: PayloadAdminBarProps
-}> = (props) => {
-  const { adminBarProps } = props || {}
-  const segments = useSelectedLayoutSegments()
+}> = ({ adminBarProps }) => {
   const [show, setShow] = useState(false)
-  const collection = (
-    collectionLabels[segments?.[1] as keyof typeof collectionLabels] ? segments[1] : 'pages'
-  ) as keyof typeof collectionLabels
   const router = useRouter()
 
   const onAuthChange = React.useCallback((user: PayloadMeUser) => {
@@ -48,41 +26,40 @@ export const AdminBar: React.FC<{
 
   return (
     <div
-      className={cn(baseClass, 'py-2 bg-black text-white', {
+      className={cn('admin-bar bg-black py-2 text-white', {
         block: show,
         hidden: !show,
       })}
     >
-      <div className="container">
-        <PayloadAdminBar
-          {...adminBarProps}
-          className="py-2 text-white"
-          classNames={{
-            controls: 'font-medium text-white',
-            logo: 'text-white',
-            user: 'text-white',
-          }}
-          cmsURL={getClientSideURL()}
-          collectionSlug={collection}
-          collectionLabels={{
-            plural: collectionLabels[collection]?.plural || 'Pages',
-            singular: collectionLabels[collection]?.singular || 'Page',
-          }}
-          logo={<Title />}
-          onAuthChange={onAuthChange}
-          onPreviewExit={() => {
-            fetch('/next/exit-preview').then(() => {
-              router.push('/')
-              router.refresh()
-            })
-          }}
-          style={{
-            backgroundColor: 'transparent',
-            padding: 0,
-            position: 'relative',
-            zIndex: 'unset',
-          }}
-        />
+      <div className="wp-section py-0!">
+        <div className="wp-row">
+          <PayloadAdminBar
+            {...adminBarProps}
+            className="py-2 text-white"
+            classNames={{
+              controls: 'font-medium text-white',
+              logo: 'text-white',
+              user: 'text-white',
+            }}
+            cmsURL={getClientSideURL()}
+            collectionSlug="pages"
+            collectionLabels={{ plural: 'Seiten', singular: 'Seite' }}
+            logo={<Title />}
+            onAuthChange={onAuthChange}
+            onPreviewExit={() => {
+              fetch('/next/exit-preview/').then(() => {
+                router.push('/')
+                router.refresh()
+              })
+            }}
+            style={{
+              backgroundColor: 'transparent',
+              padding: 0,
+              position: 'relative',
+              zIndex: 'unset',
+            }}
+          />
+        </div>
       </div>
     </div>
   )

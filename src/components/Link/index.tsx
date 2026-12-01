@@ -1,66 +1,67 @@
-import { Button, type ButtonProps } from '@/components/ui/button'
-import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 import React from 'react'
 
-import type { Page, Post } from '@/payload-types'
+import { ArrowLink } from '@/components/ArrowLink'
+import { resolveHref, type LinkData } from '@/utilities/resolveLink'
 
-type CMSLinkType = {
-  appearance?: 'inline' | ButtonProps['variant']
+type CMSLinkProps = LinkData & {
+  appearance?: 'arrow' | 'plain'
   children?: React.ReactNode
   className?: string
-  label?: string | null
-  newTab?: boolean | null
-  reference?: {
-    relationTo: 'pages' | 'posts'
-    value: Page | Post | string | number
-  } | null
-  size?: ButtonProps['size'] | null
-  type?: 'custom' | 'reference' | null
-  url?: string | null
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>
 }
 
-export const CMSLink: React.FC<CMSLinkType> = (props) => {
-  const {
-    type,
-    appearance = 'inline',
-    children,
-    className,
-    label,
-    newTab,
-    reference,
-    size: sizeFromProps,
-    url,
-  } = props
-
-  const href =
-    type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
-      ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
-          reference.value.slug
-        }`
-      : url
-
+/** Renders a `link` field value from Payload. */
+export const CMSLink: React.FC<CMSLinkProps> = ({
+  appearance = 'arrow',
+  children,
+  className,
+  label,
+  newTab,
+  onClick,
+  ...link
+}) => {
+  const href = resolveHref({ ...link, label, newTab })
   if (!href) return null
 
-  const size = appearance === 'link' ? 'clear' : sizeFromProps
-  const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}
+  const content = children ?? label
 
-  /* Ensure we don't break any styles set by richText */
-  if (appearance === 'inline') {
+  if (appearance === 'arrow') {
     return (
-      <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
-        {label && label}
-        {children && children}
-      </Link>
+      <ArrowLink href={href} newTab={newTab} className={className} onClick={onClick}>
+        {content}
+      </ArrowLink>
     )
   }
 
   return (
-    <Button asChild className={className} size={size} variant={appearance}>
-      <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
-        {label && label}
-        {children && children}
-      </Link>
-    </Button>
+    <Link
+      href={href}
+      className={className}
+      target={newTab ? '_blank' : undefined}
+      rel={newTab ? 'noopener noreferrer' : undefined}
+      onClick={onClick}
+    >
+      {content}
+    </Link>
+  )
+}
+
+type LinkRow = { id?: string | null; link?: LinkData | null }
+
+/** Renders an array of link rows (`linkArray` field). */
+export const CMSLinkList: React.FC<{
+  links?: LinkRow[] | null
+  className?: string
+  linkClassName?: string
+}> = ({ links, className, linkClassName }) => {
+  if (!links?.length) return null
+
+  return (
+    <div className={className ?? 'flex flex-row flex-wrap items-center gap-x-9 gap-y-3'}>
+      {links.map((row, index) =>
+        row.link ? <CMSLink key={row.id ?? index} {...row.link} className={linkClassName} /> : null,
+      )}
+    </div>
   )
 }

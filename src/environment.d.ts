@@ -3,9 +3,13 @@ declare global {
     interface ProcessEnv {
       PAYLOAD_SECRET: string
       DATABASE_URL: string
-      NEXT_PUBLIC_SERVER_URL: string
-      VERCEL_PROJECT_PRODUCTION_URL: string
+      NEXT_PUBLIC_SERVER_URL?: string
+      VERCEL_PROJECT_PRODUCTION_URL?: string
+      VERCEL_ENV?: 'production' | 'preview' | 'development'
       BLOB_READ_WRITE_TOKEN?: string
+      PREVIEW_SECRET?: string
+      CRON_SECRET?: string
+      WORDPRESS_URL?: string
     }
   }
 }
