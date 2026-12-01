@@ -24,8 +24,6 @@ export async function login({
   await page.fill('#field-password', user.password)
   await page.click('button[type="submit"]')
 
-  await page.waitForURL(`${serverURL}/admin`)
-
-  const dashboardArtifact = page.locator('span[title="Dashboard"]')
-  await expect(dashboardArtifact).toBeVisible()
+  await page.waitForURL(/\/admin\/?$/)
+  await expect(page.locator('nav').getByRole('link', { name: 'Seiten', exact: true })).toBeVisible()
 }

@@ -2,8 +2,9 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 
 export const testUser = {
-  email: 'dev@payloadcms.com',
-  password: 'test',
+  email: 'e2e-test@example.com',
+  password: 'e2e-test-password',
+  name: 'E2E Test',
 }
 
 /**

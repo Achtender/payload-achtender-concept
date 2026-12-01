@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
-    "ci": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && pnpm build",
+    "vercel-build": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && pnpm build",
     "db:up": "docker compose up -d",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
@@ -43,7 +43,6 @@
     "@vercel/blob": "2.3.1",
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
-    "dotenv": "16.4.7",
     "embla-carousel-react": "^8.6.0",
     "graphql": "^16.8.2",
     "lucide-react": "0.563.0",

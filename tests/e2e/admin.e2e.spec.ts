@@ -1,14 +1,17 @@
-import { test, expect, Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+
 import { login } from '../helpers/login'
-import { seedTestUser, cleanupTestUser, testUser } from '../helpers/seedUser'
+import { cleanupTestUser, seedTestUser, testUser } from '../helpers/seedUser'
+
+const base = 'http://localhost:3000'
 
 test.describe('Admin Panel', () => {
   let page: Page
 
-  test.beforeAll(async ({ browser }, testInfo) => {
+  test.beforeAll(async ({ browser }) => {
     await seedTestUser()
 
-    const context = await browser.newContext()
+    const context = await browser.newContext({ locale: 'de-DE' })
     page = await context.newPage()
 
     await login({ page, user: testUser })
@@ -18,24 +21,23 @@ test.describe('Admin Panel', () => {
     await cleanupTestUser()
   })
 
-  test('can navigate to dashboard', async () => {
-    await page.goto('http://localhost:3000/admin')
-    await expect(page).toHaveURL('http://localhost:3000/admin')
-    const dashboardArtifact = page.locator('span[title="Dashboard"]').first()
-    await expect(dashboardArtifact).toBeVisible()
+  test('shows the collections in the navigation', async () => {
+    await page.goto(`${base}/admin`)
+    const nav = page.locator('nav')
+    await expect(nav.getByRole('link', { name: 'Seiten', exact: true })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Projekte', exact: true })).toBeVisible()
   })
 
-  test('can navigate to list view', async () => {
-    await page.goto('http://localhost:3000/admin/collections/users')
-    await expect(page).toHaveURL('http://localhost:3000/admin/collections/users')
-    const listViewArtifact = page.locator('h1', { hasText: 'Users' }).first()
-    await expect(listViewArtifact).toBeVisible()
+  test('lists the pages with their paths', async () => {
+    await page.goto(`${base}/admin/collections/pages`)
+    await expect(page.locator('h1', { hasText: 'Seiten' }).first()).toBeVisible()
+    // The list is sorted by path, 10 per page.
+    await expect(page.getByText('/digitale-loesungen/ads-kampagnen')).toBeVisible()
   })
 
-  test('can navigate to edit view', async () => {
-    await page.goto('http://localhost:3000/admin/collections/pages/create')
+  test('opens the create view of a page', async () => {
+    await page.goto(`${base}/admin/collections/pages/create`)
     await expect(page).toHaveURL(/\/admin\/collections\/pages\/[a-zA-Z0-9-_]+/)
-    const editViewArtifact = page.locator('input[name="title"]')
-    await expect(editViewArtifact).toBeVisible()
+    await expect(page.locator('input[name="title"]')).toBeVisible()
   })
 })

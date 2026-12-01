@@ -1,10 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-import 'dotenv/config'
+import { loadEnv } from 'payload/node'
+
+// Load the env files like Next.js does (.env.development.local, .env.local, …).
+loadEnv()
 
 /**
  * See https://playwright.dev/docs/test-configuration.
