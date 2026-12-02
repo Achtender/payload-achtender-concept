@@ -78,7 +78,7 @@ export function SiteNavigation({ mainNav, menuNav, cta }: Props) {
             className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center outline-none"
           >
             <div className="wp-row items-end pt-[10px]">
-              <div className="pointer-events-auto -mr-2 w-60 max-w-[calc(100vw-20px)] bg-white pr-2 pt-2 shadow-sm">
+              <div className="pointer-events-auto -mr-2 w-60 max-w-[calc(100vw-20px)] bg-white pr-2 pt-2 rounded-xl shadow-sm">
                 <Dialog.Title className="sr-only">Menü</Dialog.Title>
                 <div className="flex flex-row justify-end">
                   <Dialog.Close className={roundButton}>

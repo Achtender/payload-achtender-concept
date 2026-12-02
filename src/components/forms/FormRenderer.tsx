@@ -53,6 +53,12 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
   const formId = useId()
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const fields = form.fields ?? []
+  const isCompact = appearance === 'compact'
+  // The contact form on achtender.com uses 24px bold labels and underlined fields,
+  // the newsletter form in the footer 20px bold labels and boxed fields.
+  const labelClass = cn('font-bold leading-[1.2]', isCompact ? 'text-xl' : 'text-2xl')
+  const compactFieldClass =
+    'w-full min-w-0 rounded-[2px] border border-border bg-white px-4 text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-black disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive'
 
   const {
     control,
@@ -135,7 +141,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
       </>
     )
 
-    const wrapperClass = 'col-span-12 flex flex-col gap-2'
+    const wrapperClass = cn('col-span-12 flex flex-col', isCompact ? 'gap-3' : 'gap-4')
 
     switch (field.blockType) {
       case 'checkbox':
@@ -157,7 +163,13 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
               )}
             />
             <div className="flex flex-col gap-1">
-              <label htmlFor={id} className="text-sm font-medium leading-snug">
+              <label
+                htmlFor={id}
+                className={cn(
+                  'leading-snug',
+                  isCompact ? 'text-sm font-normal leading-5' : 'text-base font-bold',
+                )}
+              >
                 {labelText}
               </label>
               {errorText(name)}
@@ -172,7 +184,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
             className="col-span-12 flex flex-col gap-3"
             aria-describedby={describedBy}
           >
-            <legend className="mb-3 text-sm font-semibold">{labelText}</legend>
+            <legend className={cn('mb-3', labelClass)}>{labelText}</legend>
             <Controller
               control={control}
               name={name}
@@ -220,12 +232,16 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
       case 'select':
         return (
           <div key={field.id ?? index} className={wrapperClass} style={fieldWidth(field.width)}>
-            <label htmlFor={id} className="text-sm font-semibold">
+            <label htmlFor={id} className={labelClass}>
               {labelText}
             </label>
             <select
               id={id}
-              className={cn(fieldClassName, 'h-12 appearance-none bg-[length:12px] pr-10')}
+              className={cn(
+                fieldClassName,
+                'h-10 appearance-none bg-[length:12px]',
+                isCompact && compactFieldClass,
+              )}
               aria-invalid={Boolean(errors[name])}
               aria-describedby={describedBy}
               {...register(name, { required: Boolean(required) })}
@@ -244,11 +260,12 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
       case 'textarea':
         return (
           <div key={field.id ?? index} className={wrapperClass} style={fieldWidth(field.width)}>
-            <label htmlFor={id} className="text-sm font-semibold">
+            <label htmlFor={id} className={labelClass}>
               {labelText}
             </label>
             <Textarea
               id={id}
+              className={isCompact ? compactFieldClass : undefined}
               aria-invalid={Boolean(errors[name])}
               aria-describedby={describedBy}
               {...register(name, { required: Boolean(required) })}
@@ -271,16 +288,14 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
 
         return (
           <div key={field.id ?? index} className={wrapperClass} style={fieldWidth(field.width)}>
-            <label
-              htmlFor={id}
-              className={cn('text-sm font-semibold', appearance === 'compact' && 'text-base')}
-            >
+            <label htmlFor={id} className={labelClass}>
               {labelText}
             </label>
             <Input
               id={id}
               type={type}
               autoComplete={autoComplete}
+              className={isCompact ? cn(compactFieldClass, 'h-12') : undefined}
               aria-invalid={Boolean(errors[name])}
               aria-describedby={describedBy}
               {...register(name, {
@@ -295,13 +310,16 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
     }
   }
 
+  const submitLabel =
+    status === 'loading' ? 'Wird gesendet …' : form.submitButtonLabel || 'Absenden'
+
   return (
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
       className={cn(
         'relative grid grid-cols-12 gap-x-6',
-        appearance === 'compact' ? 'gap-y-3' : 'gap-y-5',
+        isCompact ? 'gap-y-6 pr-12' : 'gap-y-5',
         className,
       )}
     >
@@ -318,16 +336,30 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
         />
       </div>
 
-      <div className="col-span-12 flex flex-col gap-3">
+      <div
+        className={cn(
+          'col-span-12',
+          isCompact ? 'absolute right-0 top-[2.625rem]' : 'flex flex-col gap-3',
+        )}
+      >
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="group wp-link-button gap-2.5 transition-colors hover:text-primary focus-visible:text-primary disabled:opacity-50"
+          className={cn(
+            'group flex items-center transition-colors disabled:opacity-50',
+            isCompact
+              ? 'size-8 justify-center rounded-[2px] bg-secondary text-foreground hover:bg-foreground hover:text-secondary'
+              : 'h-8 w-max rounded bg-primary px-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90',
+          )}
         >
-          <span className="transition-transform duration-200 group-hover:rotate-45 group-focus-visible:rotate-45">
-            <ArrowIcon />
-          </span>
-          {status === 'loading' ? 'Wird gesendet …' : form.submitButtonLabel || 'Absenden'}
+          {isCompact ? (
+            <>
+              <ArrowIcon size={20} />
+              <span className="sr-only">{submitLabel}</span>
+            </>
+          ) : (
+            submitLabel
+          )}
         </button>
 
         {status === 'error' ? (

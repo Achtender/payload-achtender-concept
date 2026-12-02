@@ -17,7 +17,7 @@ const titleClassName: Record<HeroBlockProps['variant'], string> = {
   display: 'page-text-display -ml-1.5',
   dense: 'page-h1-dense',
   excerpt: 'page-h1-excerpt',
-  home: 'pb-0 md:pb-50 lg:pb-64',
+  home: 'pb-0',
 }
 
 export async function HeroBlock(props: Props) {
@@ -134,7 +134,7 @@ function HomeHero({ title, tagline, showProjectBadge, badgeHref }: Props & { bad
           <div className="wp-section py-0!">
             <div className="relative flex w-full flex-col items-center">
               <div className="wp-row">
-                <div className="page-header-height relative flex min-h-100 flex-col justify-center">
+                <div className="page-header-height relative flex flex-col justify-between pb-20">
                   <h1 className={titleClassName.home}>
                     <HeadlineText data={title} lineClassName="page-text-display-xl" />
                   </h1>
@@ -144,9 +144,9 @@ function HomeHero({ title, tagline, showProjectBadge, badgeHref }: Props & { bad
                   </div>
 
                   {tagline ? (
-                    <div className="inset-0 top-auto flex w-full flex-col py-10 pl-0 sm:pl-18 md:absolute md:pl-0">
-                      <div className="grid grid-cols-2 md:grid-cols-12">
-                        <div className="col-span-2 flex min-h-full flex-col gap-7 pb-10 md:col-span-7 md:col-start-6 md:pb-0 lg:col-span-5 lg:col-start-8">
+                    <div className="flex w-full flex-col">
+                      <div className="grid grid-cols-1 lg:grid-cols-12">
+                        <div className="flex min-h-full flex-col gap-7 lg:col-span-6 lg:col-start-7 xl:col-span-5 xl:col-start-8">
                           <p className="whitespace-pre-line text-2xl font-medium italic leading-[1.3]">
                             {tagline}
                           </p>

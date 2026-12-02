@@ -243,9 +243,29 @@
     @apply py-10 w-full flex flex-col items-center gap-10;
   }
 
-  /* Content width: 1400px minus 24px padding on each side = 1352px, as on achtender.com. */
+  /* Content width follows achtender.com: the container is tied to the
+     previous breakpoint (640, 752, 1052, 1352px) instead of growing fluidly. */
   .wp-row {
-    @apply flex flex-col flex-nowrap gap-6 w-full max-w-[87.5rem] px-4 sm:px-6;
+    @apply flex w-full flex-col flex-nowrap gap-6 px-4 sm:px-6;
+    max-width: 42rem;
+  }
+
+  @media (width >= 50rem) {
+    .wp-row {
+      max-width: 50rem;
+    }
+  }
+
+  @media (width >= 68.75rem) {
+    .wp-row {
+      max-width: 68.75rem;
+    }
+  }
+
+  @media (width >= 87.5rem) {
+    .wp-row {
+      max-width: 87.5rem;
+    }
   }
 
   .wp-nav-item {
@@ -263,7 +283,7 @@
   }
 
   .page-text-display-xl {
-    @apply text-[min(3.75rem,15vw)] leading-none tracking-[-0.01em] md:text-[5.625rem] font-black md:text-balance;
+    @apply text-[3rem] leading-none tracking-[-0.01em] md:text-[3.5rem] lg:text-[5.625rem] font-black md:text-balance;
   }
 
   .page-text-display {

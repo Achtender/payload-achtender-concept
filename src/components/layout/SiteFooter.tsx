@@ -15,14 +15,14 @@ export async function SiteFooter() {
       : null
 
   return (
-    <footer className="wp-footer mt-10 border-t border-t-black">
+    <footer className="wp-footer mt-10 border-t border-t-foreground">
       <div className="wp-section py-20!">
-        <div className="wp-row grid! grid-cols-1 md:grid-cols-12">
-          <div className="flex min-h-full flex-col gap-7 md:col-span-5 lg:col-span-4">
+        <div className="wp-row grid! grid-cols-1 gap-x-6 gap-y-20 lg:grid-cols-12">
+          <div className="flex min-h-full flex-col gap-10 lg:col-span-5">
             <BrandLogo appearance="narrow" />
 
             {footer.socialLinks?.length ? (
-              <ul className="flex flex-row flex-wrap gap-x-7" aria-label="Social Media">
+              <ul className="flex flex-row flex-wrap gap-x-6" aria-label="Social Media">
                 {footer.socialLinks.map((row, index) =>
                   row.link ? (
                     <li key={row.id ?? index}>
@@ -34,18 +34,18 @@ export async function SiteFooter() {
             ) : null}
 
             {newsletterForm ? (
-              <div className="mt-3 flex flex-col">
+              <div className="mt-10 flex flex-col">
                 <NewsletterForm form={newsletterForm} />
               </div>
             ) : null}
           </div>
 
-          <div className="flex min-h-full flex-col gap-7 md:col-span-7 md:col-start-6 lg:col-span-5 lg:col-start-8">
+          <div className="flex min-h-full flex-col gap-10 lg:col-span-7 lg:col-start-6 xl:col-span-6 xl:col-start-7">
             {settings.email ? (
-              <div className="mt-5 -mb-2">
+              <div>
                 <a
                   href={`mailto:${settings.email}`}
-                  className="text-2xl font-bold hover:text-primary"
+                  className="text-[2.125rem] font-bold leading-[1.2] hover:text-primary"
                 >
                   {settings.email}
                 </a>
@@ -54,7 +54,7 @@ export async function SiteFooter() {
 
             {footer.footerNav?.length ? (
               <nav aria-label="Navigation im Fußbereich">
-                <ul className="flex flex-col gap-x-7 sm:flex-row sm:flex-wrap">
+                <ul className="flex flex-col gap-x-6 sm:flex-row sm:flex-wrap">
                   {footer.footerNav.map((row, index) =>
                     row.link ? (
                       <li key={row.id ?? index} className="wp-link-button">
@@ -66,7 +66,7 @@ export async function SiteFooter() {
               </nav>
             ) : null}
 
-            <div className="mt-auto flex flex-row flex-wrap gap-6 text-xs font-medium">
+            <div className="mt-auto flex flex-row flex-wrap gap-6 text-sm font-medium">
               <span>
                 © {new Date().getFullYear()}{' '}
                 <Link href="/" className="hover:text-primary">

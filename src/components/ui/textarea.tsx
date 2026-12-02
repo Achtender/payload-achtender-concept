@@ -9,7 +9,7 @@ const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({
 }) => (
   <textarea
     data-slot="textarea"
-    className={cn(fieldClassName, 'field-sizing-content min-h-36 py-3', className)}
+    className={cn(fieldClassName, 'field-sizing-content min-h-27 py-3', className)}
     {...props}
   />
 )
