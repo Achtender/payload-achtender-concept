@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { HintScrollDown } from '@/components/brand/HintScrollDown'
 import { HintStartProject } from '@/components/brand/HintStartProject'
 import { PageBackground } from '@/components/brand/PageBackground'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -138,8 +139,12 @@ function HomeHero({ title, tagline, showProjectBadge, badgeHref }: Props & { bad
                     <HeadlineText data={title} lineClassName="page-text-display-xl" />
                   </h1>
 
+                  <div className="hidden sm:block">
+                    <HintScrollDown />
+                  </div>
+
                   {tagline ? (
-                    <div className="inset-0 top-auto flex w-full flex-col py-10 md:absolute">
+                    <div className="inset-0 top-auto flex w-full flex-col py-10 pl-0 sm:pl-18 md:absolute md:pl-0">
                       <div className="grid grid-cols-2 md:grid-cols-12">
                         <div className="col-span-2 flex min-h-full flex-col gap-7 pb-10 md:col-span-7 md:col-start-6 md:pb-0 lg:col-span-5 lg:col-start-8">
                           <p className="whitespace-pre-line text-2xl font-medium italic leading-[1.3]">

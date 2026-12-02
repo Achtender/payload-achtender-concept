@@ -2,7 +2,10 @@ import React from 'react'
 
 import { imageSizes, Media } from '@/components/Media'
 import RichText from '@/components/RichText'
-import type { Media as MediaDoc, ProjectIntroBlock as ProjectIntroBlockProps } from '@/payload-types'
+import type {
+  Media as MediaDoc,
+  ProjectIntroBlock as ProjectIntroBlockProps,
+} from '@/payload-types'
 import { type BlockContext, Section, SideLabel } from '../ui'
 
 /** Project image, cropped to 16:9 as on achtender.com. */

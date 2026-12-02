@@ -11,8 +11,7 @@ export const projectTags = (project: Pick<Project, 'tags'>) =>
     .map((tag) => (typeof tag === 'object' ? tag.title : null))
     .filter((title): title is string => Boolean(title))
 
-export const projectTagLine = (project: Pick<Project, 'tags'>) =>
-  projectTags(project).join(' · ')
+export const projectTagLine = (project: Pick<Project, 'tags'>) => projectTags(project).join(' · ')
 
 /** Tags separated by "·", in the text colour (as on achtender.com). */
 export function TagList({ tags, className }: { tags: string[]; className?: string }) {
