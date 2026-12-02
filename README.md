@@ -21,14 +21,25 @@ pnpm migrate:wordpress     # import the content of achtender.com (optional, re-r
 
 Environment variables:
 
-| File                     | Purpose                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| `.env.local`             | Pulled from Vercel (`vercel env pull`): secrets, Neon and Blob credentials               |
-| `.env.development.local` | Local overrides, loaded after `.env.local` in development: local database, Blob disabled |
+| File                     | Purpose                                                                    |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `.env.local`             | Pulled from Vercel (`vercel env pull`): secrets, Neon and Blob credentials |
+| `.env.development.local` | Optional local overrides loaded after `.env.local` in development          |
+| `.env.test.local`        | Test overrides: local Docker database, no Blob, local server URL           |
 
-`.env.development.local` keeps local work away from the shared Neon database and the Blob
-store. Uploads are stored in `public/media` while `BLOB_READ_WRITE_TOKEN` is empty.
-See `.env.example` for all variables.
+Without `.env.development.local` overrides, `pnpm dev` connects to the same Neon database as
+the deployment. That is useful for editing production content, but keep schema push disabled
+there (see below). To work on an isolated copy instead, set the Docker database in
+`.env.development.local` (see `.env.example`) and leave `BLOB_READ_WRITE_TOKEN` empty so
+uploads go to `public/media`.
+
+Tests never use the shared database: `.env.test.local` points them at the Docker database
+and the Playwright web server is started with those overrides. `pnpm test:e2e` therefore
+needs port 3000 to be free; an already running `pnpm dev` is not reused.
+
+Schema push is enabled automatically for local database hosts and disabled for remote
+databases such as Neon. Use `PAYLOAD_DB_PUSH=true` to opt in for a remote database, or
+`PAYLOAD_DB_PUSH=false` to disable it for the local database.
 
 On first start, open `/admin` and create the first user.
 

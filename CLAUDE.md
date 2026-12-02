@@ -10,8 +10,10 @@ Next.js 16 has breaking changes compared to older versions: read the guides in
 
 - See `README.md` for the content model, blocks, forms, migration and deployment.
 - Admin labels and site content are German, code and docs are English.
-- Local development uses the Docker database (`pnpm db:up`) through `.env.development.local`.
-  Never run schema changes or the migration script against the Neon database by accident.
+- Local development uses the Neon database from `.env.local` by default; schema push is
+  disabled for remote hosts. Use the Docker database (`pnpm db:up`) through
+  `.env.development.local` for isolated work. Tests always use the Docker database from
+  `.env.test.local`. Never run schema changes or the migration script against Neon by accident.
 - After schema changes: `pnpm generate:types`, and `pnpm payload migrate:create <name>` for production.
 - Every document stores its URL in `path` (`src/hooks/setPath.ts`); links resolve via that field.
 - `trailingSlash` is on: Payload adds a slash after media file names, `getMediaUrl` removes it.

@@ -1,9 +1,27 @@
+import fs from 'fs'
+
 import { defineConfig, devices } from '@playwright/test'
 
 import { loadEnv } from 'payload/node'
 
-// Load the env files like Next.js does (.env.development.local, .env.local, …).
+// Tests must never write to the shared database. Load the test overrides first;
+// `loadEnv` only fills in variables that are still unset, so `.env.test.local`
+// wins over `.env.development.local` and `.env.local`.
+const testEnvFile = '.env.test.local'
+if (!fs.existsSync(testEnvFile)) {
+  throw new Error(`${testEnvFile} is missing. E2E tests must not run against the shared database.`)
+}
+process.loadEnvFile(testEnvFile)
+
+// Load the remaining env files like Next.js does (.env.development.local, .env.local, …).
 loadEnv()
+
+const testDatabaseEnv: Record<string, string> = {}
+for (const key of ['DATABASE_URL', 'DATABASE_URL_UNPOOLED', 'NEXT_PUBLIC_SERVER_URL']) {
+  const value = process.env[key]
+  if (value) testDatabaseEnv[key] = value
+}
+if ('DATABASE_URL' in testDatabaseEnv) testDatabaseEnv.BLOB_READ_WRITE_TOKEN = ''
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -34,7 +52,10 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev',
-    reuseExistingServer: true,
+    // Never reuse a running dev server: it may be connected to the shared
+    // database instead of the isolated test database below.
+    reuseExistingServer: false,
     url: 'http://localhost:3000',
+    env: testDatabaseEnv,
   },
 })

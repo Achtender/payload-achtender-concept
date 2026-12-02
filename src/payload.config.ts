@@ -15,8 +15,19 @@ import { privateVercelBlobAdapter } from './storage/privateVercelBlob'
 import { getServerSideURL } from './utilities/getURL'
 
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN
+const databaseURL = process.env.DATABASE_URL || ''
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Payload pushes schema changes automatically in development. That is useful for
+// the local Docker database, but must never touch the shared Neon database.
+// Push stays enabled for local hosts, unless PAYLOAD_DB_PUSH=false; remote
+// databases such as Neon need an explicit PAYLOAD_DB_PUSH=true.
+const isLocalDatabase = /(?:^|@)(?:localhost|127\.0\.0\.1|\[::1\])(?::|\/)/.test(databaseURL)
+const pushOverride = process.env.PAYLOAD_DB_PUSH
+const shouldPushSchema =
+  process.env.NODE_ENV !== 'production' &&
+  (pushOverride === 'true' || (pushOverride !== 'false' && isLocalDatabase))
 
 export default buildConfig({
   admin: {
@@ -43,11 +54,11 @@ export default buildConfig({
   editor: defaultLexical,
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URL || '',
+      connectionString: databaseURL,
     },
-    // Schema changes are pushed automatically in development only.
+    // Schema changes are pushed automatically for the local database only.
     // Production uses the migrations in src/migrations (`pnpm payload migrate`).
-    push: process.env.NODE_ENV !== 'production',
+    push: shouldPushSchema,
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   collections,
