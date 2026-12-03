@@ -52,6 +52,20 @@
   --tone-yellow: color-mix(in srgb, #fed203 25%, white);
   --tone-dark: #0a0a0a;
 
+  /* Grain for the header backdrop (PageBackground) and `.paper`: a seamless 512-unit
+     SVG tile rendered by the browser. Black, only the alpha varies.
+     - Dots: one octave of noise at 1.2 cycles/unit gives single-unit grains with
+       no larger structure. Alpha: mean 0.225, sd 0.135, p95 0.47, matched to the
+       80px AVIF tile it replaced.
+     - Calm patches: very low-frequency noise (0.006) through a table masks the
+       dots. It stays at 1 almost everywhere and only lowers them in a few soft
+       areas (about 16% of the surface below 95%, 5% below 75%, down to 40%), so
+       the grain is less even without adding anything darker.
+     --paper-grain-size scales the tile, and with it the dots: the SVG stays sharp,
+     768px for 512 units = 1.5px dots. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer result='dots'%3E%3CfeFuncA type='linear' slope='1.3' intercept='-0.425'/%3E%3C/feComponentTransfer%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer result='calm'%3E%3CfeFuncA type='table' tableValues='0.4 0.4 0.4 0.4 0.4 0.55 0.8 0.95 1 1 1 1 1 1 1 1 1 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3CfeComposite in='dots' in2='calm' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-grain-size: 768px;
+
   /* Typography: text and headings use separate fonts so either can change on
      its own. Swap the font here and the loader in layout.tsx. */
   --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
@@ -420,6 +434,73 @@
   .animate-nav-fade-in-up {
     animation: nav-fade-in-up 140ms ease-out 200ms both;
   }
+}
+
+/*
+ * Paper: a surface that everything inside looks printed on.
+ *
+ * Two layers, the same as the header:
+ *   1. Paper  the element's own background, one of the light tones (bg-tone-*).
+ *             Content sits on it unchanged: images keep their colours, text
+ *             its foreground colour.
+ *   2. Grain  ::after lays the grain (--paper-grain) over everything with
+ *             `overlay`. Overlay deepens mid-tones (gradients, photos, mint)
+ *             and leaves near-white and near-black alone, so on cream the
+ *             grain only shows where there is colour.
+ *
+ *   paper            the surface (add a bg-tone-* class for the colour)
+ *   paper-on-light   grain with `multiply`, so it also shows on cream and white
+ *   paper-soft       half strength
+ *
+ * On a direct child:
+ *   data-print="absorb"  white and light areas take on the paper tone (`darken`):
+ *                        for images with a white background, such as logos.
+ *                        Anything darker than the paper keeps its exact colour.
+ *   data-print="off"     no grain, for interactive elements that sit on the
+ *                        paper rather than being printed on it.
+ */
+@utility paper {
+  position: relative;
+  isolation: isolate;
+
+  & > [data-print='absorb'] {
+    mix-blend-mode: darken;
+  }
+
+  & > [data-print='off'] {
+    position: relative;
+    z-index: 2;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--paper-grain);
+    background-repeat: repeat;
+    background-size: var(--paper-grain-size);
+    mix-blend-mode: var(--paper-blend, overlay);
+    opacity: calc(var(--paper-opacity, 1) * var(--paper-strength, 1));
+  }
+
+  /* The grain is decoration: drop it when the user asks for more contrast. */
+  @media (prefers-contrast: more), (forced-colors: active) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+@utility paper-on-light {
+  --paper-blend: multiply;
+  --paper-opacity: 0.2;
+}
+
+@utility paper-soft {
+  --paper-strength: 0.5;
 }
 
 /* Respect the operating system setting. Movement is decorative on this site,
