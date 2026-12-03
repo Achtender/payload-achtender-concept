@@ -59,7 +59,7 @@ export function AdminBar({ preview }: { preview?: boolean }) {
             <Link
               prefetch={false}
               href="/admin/"
-              className="font-semibold whitespace-nowrap hover:underline"
+              className="font-strong whitespace-nowrap hover:underline"
             >
               Dashboard
             </Link>

@@ -20,9 +20,11 @@ export function EventCardBlock({
       <div className="wp-row">
         <div className="bg-tone-mint p-8">
           <div className="relative flex flex-col gap-8 md:h-[440px] lg:h-[500px]">
-            <div className="left-0 top-0 md:absolute md:max-w-[300px]">
+            <div className="left-0 top-0 md:absolute md:max-w-[360px]">
               {dates ? (
-                <p className="whitespace-pre-line text-2xl font-bold leading-[1.2em]">{dates}</p>
+                <p className="whitespace-pre-line text-2xl font-heading font-bold leading-[1.2em]">
+                  {dates}
+                </p>
               ) : null}
             </div>
 
@@ -37,9 +39,11 @@ export function EventCardBlock({
             ) : null}
 
             <div className="right-0 top-0 flex w-full flex-col gap-6 md:absolute md:max-w-[300px]">
-              {highlight ? <p className="text-5xl font-bold">{highlight}</p> : null}
+              {highlight ? <p className="text-5xl font-heading font-bold">{highlight}</p> : null}
               {highlightText ? (
-                <p className="whitespace-pre-line text-2xl font-bold">{highlightText}</p>
+                <p className="whitespace-pre-line text-2xl font-heading font-bold">
+                  {highlightText}
+                </p>
               ) : null}
               {link ? <CMSLink {...link} /> : null}
             </div>

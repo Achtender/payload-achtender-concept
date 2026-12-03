@@ -46,7 +46,7 @@ export async function SiteFooter() {
                       {settings.phone && phoneHref ? (
                         <a
                           href={`tel:${phoneHref}`}
-                          className="inline-flex w-max items-center font-bold hover:text-primary"
+                          className="inline-flex w-max items-center font-strong hover:text-primary"
                         >
                           {settings.phone}
                         </a>
@@ -55,7 +55,7 @@ export async function SiteFooter() {
                       {settings.email ? (
                         <a
                           href={`mailto:${settings.email}`}
-                          className="inline-flex w-max items-center font-bold hover:text-primary"
+                          className="inline-flex w-max items-center font-strong hover:text-primary"
                         >
                           {settings.email}
                         </a>
@@ -120,7 +120,7 @@ export async function SiteFooter() {
         </div>
 
         <div className="wp-row mt-16 border-t border-border py-6">
-          <div className="flex flex-col gap-4 text-sm font-medium sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 text-sm font-body sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <span className="flex flex-wrap items-center gap-x-2">
               © {new Date().getFullYear()}
               <Link href="/" className="inline-flex items-center hover:text-primary">

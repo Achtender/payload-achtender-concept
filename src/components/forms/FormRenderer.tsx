@@ -56,9 +56,9 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
   const isCompact = appearance === 'compact'
   // The contact form on achtender.com uses 24px bold labels and underlined fields,
   // the newsletter form in the footer 20px bold labels and boxed fields.
-  const labelClass = cn('font-bold leading-[1.2]', isCompact ? 'text-xl' : 'text-2xl')
+  const labelClass = cn('font-heading font-bold leading-[1.2]', isCompact ? 'text-xl' : 'text-2xl')
   const compactFieldClass =
-    'w-full min-w-0 rounded-[2px] border border-foreground/50 bg-white px-4 text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-black disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive'
+    'w-full min-w-0 rounded-[2px] border border-foreground/50 bg-white px-4 text-sm font-body text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-black disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive'
 
   const {
     control,
@@ -167,7 +167,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
                 htmlFor={id}
                 className={cn(
                   'leading-snug',
-                  isCompact ? 'text-sm font-normal leading-5' : 'text-base font-bold',
+                  isCompact ? 'text-sm font-body leading-5' : 'text-base font-strong',
                 )}
               >
                 {labelText}
@@ -211,7 +211,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
                               )
                             }
                           />
-                          <label htmlFor={optionId} className="text-base font-medium">
+                          <label htmlFor={optionId} className="text-base font-body">
                             {option.label}
                           </label>
                         </div>
@@ -349,7 +349,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
             'group flex items-center transition-colors disabled:opacity-50',
             isCompact
               ? 'size-11 justify-center rounded-[2px] bg-secondary text-foreground hover:bg-foreground hover:text-secondary'
-              : 'min-h-11 w-max rounded bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90',
+              : 'min-h-11 w-max rounded bg-primary px-4 text-sm font-strong text-primary-foreground hover:bg-primary/90',
           )}
         >
           {isCompact ? (

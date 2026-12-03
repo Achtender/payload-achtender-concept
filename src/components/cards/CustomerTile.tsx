@@ -20,7 +20,7 @@ export function CustomerTile({ customer }: { customer: Customer }) {
         quality={50}
       />
       <div className="absolute inset-0 flex flex-col bg-black p-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-        <span className="text-base font-bold leading-tight text-white">{customer.name}</span>
+        <span className="text-base font-strong leading-tight text-white">{customer.name}</span>
         {customer.location ? (
           <span className="mt-1 text-base leading-tight text-white">{customer.location}</span>
         ) : null}

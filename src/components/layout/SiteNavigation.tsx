@@ -110,7 +110,7 @@ export function SiteNavigation({ mainNav, menuNav, cta }: Props) {
               <div className="pointer-events-auto -mr-2 w-60 max-w-[calc(100vw-20px)] bg-white pr-2 pt-2 rounded-xl shadow-sm">
                 <div className="flex flex-row items-center justify-between gap-4 pl-8 pr-2 pt-2">
                   <Dialog.Title>
-                    <span className="sr-only">Menü</span>
+                    <span className="font-heading sr-only">Menü</span>
                   </Dialog.Title>
                   <Dialog.Close className={roundButton}>
                     <MenuIcon open={open} />

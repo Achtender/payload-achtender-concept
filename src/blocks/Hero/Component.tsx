@@ -147,7 +147,7 @@ function HomeHero({ title, tagline, showProjectBadge, badgeHref }: Props & { bad
                     <div className="flex w-full flex-col">
                       <div className="grid grid-cols-1 lg:grid-cols-12">
                         <div className="flex min-h-full flex-col gap-7 lg:col-span-6 lg:col-start-7 xl:col-span-5 xl:col-start-8">
-                          <p className="whitespace-pre-line text-2xl font-medium italic leading-[1.3]">
+                          <p className="whitespace-pre-line text-2xl font-heading font-medium italic leading-[1.3]">
                             {tagline}
                           </p>
                         </div>

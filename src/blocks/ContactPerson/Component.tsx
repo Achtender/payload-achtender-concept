@@ -31,7 +31,7 @@ export function ContactPersonBlock({
                   />
                 ) : null}
                 <div className="flex flex-col gap-1">
-                  <p className="text-xl font-bold">{person.name}</p>
+                  <p className="text-xl font-heading font-bold">{person.name}</p>
                   {person.role ? (
                     <p className="text-base text-muted-foreground">{person.role}</p>
                   ) : null}

@@ -35,7 +35,7 @@ export function AccordionList({
             <span className="flex flex-col gap-1">
               <span className="page-h3">{item.title}</span>
               {item.meta ? (
-                <span className="text-base font-medium text-muted-foreground">{item.meta}</span>
+                <span className="text-base font-body text-muted-foreground">{item.meta}</span>
               ) : null}
             </span>
           </AccordionTrigger>

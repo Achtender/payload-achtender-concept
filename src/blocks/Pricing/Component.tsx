@@ -14,7 +14,7 @@ function Price({ plan }: { plan: Plan }) {
     <div className="flex flex-col items-start gap-2">
       {plan.priceMonthly ? (
         <div className="flex items-baseline gap-2">
-          <span className="text-4xl font-extrabold leading-none text-primary">
+          <span className="text-4xl font-heading font-extrabold leading-none text-primary">
             {plan.priceMonthly}
           </span>
           <span className="text-sm text-muted-foreground">/Monat</span>
@@ -22,7 +22,7 @@ function Price({ plan }: { plan: Plan }) {
       ) : null}
       {plan.priceYearly ? (
         <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-extrabold leading-none text-primary">
+          <span className="text-2xl font-heading font-extrabold leading-none text-primary">
             {plan.priceYearly}
           </span>
           <span className="text-sm text-muted-foreground">/Jahr</span>
@@ -90,12 +90,12 @@ export function PricingBlock({
               </div>
               <div className="mt-6 grid gap-5">
                 <div className="grid gap-2">
-                  <div className="text-sm font-semibold">Enthalten</div>
+                  <div className="text-sm font-strong">Enthalten</div>
                   <FeatureList items={plan.included} kind="included" />
                 </div>
                 {plan.excluded?.length ? (
                   <div className="grid gap-2">
-                    <div className="text-sm font-semibold">Nicht enthalten</div>
+                    <div className="text-sm font-strong">Nicht enthalten</div>
                     <FeatureList items={plan.excluded} kind="excluded" />
                   </div>
                 ) : null}
@@ -113,7 +113,7 @@ export function PricingBlock({
               <tr className="border-b">
                 <th
                   scope="col"
-                  className="w-36 p-4 pl-0 text-left align-top font-medium text-muted-foreground"
+                  className="w-36 p-4 pl-0 text-left align-top font-body text-muted-foreground"
                 >
                   Paket
                 </th>
@@ -121,10 +121,10 @@ export function PricingBlock({
                   <th
                     key={plan.id ?? index}
                     scope="col"
-                    className="p-4 text-left align-top font-normal"
+                    className="p-4 text-left align-top font-body"
                   >
                     <div className="flex h-full flex-col gap-2">
-                      <div className="text-2xl font-bold leading-tight">{plan.name}</div>
+                      <div className="font-heading text-2xl font-bold leading-tight">{plan.name}</div>
                       {plan.description ? (
                         <div className="text-base">{plan.description}</div>
                       ) : null}
@@ -144,7 +144,7 @@ export function PricingBlock({
                 <tr className="border-b">
                   <th
                     scope="row"
-                    className="p-4 pl-0 text-left align-top font-medium text-muted-foreground"
+                    className="p-4 pl-0 text-left align-top font-body text-muted-foreground"
                   >
                     Nicht enthalten
                   </th>
@@ -158,7 +158,7 @@ export function PricingBlock({
               <tr>
                 <th
                   scope="row"
-                  className="p-4 pl-0 text-left align-top font-medium text-muted-foreground"
+                  className="p-4 pl-0 text-left align-top font-body text-muted-foreground"
                 >
                   Enthalten
                 </th>

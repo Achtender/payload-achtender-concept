@@ -36,7 +36,7 @@ export function Pagination({ basePath, currentPage, totalPages }: Props) {
           href={pageHref(basePath, page)}
           aria-current={page === currentPage ? 'page' : undefined}
           className={cn(
-            'inline-flex size-10 items-center justify-center rounded-full text-lg font-semibold',
+            'inline-flex size-10 items-center justify-center rounded-full text-lg font-strong',
             page === currentPage ? 'bg-black text-white' : 'hover:text-primary',
           )}
         >

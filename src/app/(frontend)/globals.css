@@ -52,9 +52,14 @@
   --tone-yellow: color-mix(in srgb, #fed203 25%, white);
   --tone-dark: #0a0a0a;
 
-  --font-sans:
-    var(--font-satoshi), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Helvetica, Arial, sans-serif;
+  /* Typography: text and headings use separate fonts so either can change on
+     its own. Swap the font here and the loader in layout.tsx. */
+  --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+  /* --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif; */
+  --font-heading: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  /* Weights for the text font: regular copy and emphasis (links, nav, buttons). */
+  --weight-body: 400;
+  --weight-strong: 500;
   --radius: 0.5rem;
   --tracking-normal: 0em;
 }
@@ -85,6 +90,9 @@
   --color-tone-yellow: var(--tone-yellow);
 
   --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-weight-body: var(--weight-body);
+  --font-weight-strong: var(--weight-strong);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -119,18 +127,20 @@
   body {
     @apply min-h-screen flex flex-col;
     @apply overflow-x-hidden max-w-full;
-    @apply font-medium leading-[1.3] antialiased;
+    @apply font-body leading-[1.3] antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
   }
 
   p > a {
     @apply underline decoration-1 underline-offset-[0.15em] transition-colors hover:text-muted-foreground;
-  }
-
-  .text-sm,
-  .text-base,
-  .text-lg,
-  .text-xl {
-    @apply font-medium;
   }
 }
 
@@ -160,7 +170,16 @@
 @layer utilities {
   .prose,
   .prose ::marker {
-    @apply font-medium;
+    @apply font-body;
+  }
+
+  .prose :where(h1, h2, h3, h4, h5, h6) {
+    @apply font-heading;
+  }
+
+  /* Bold in running text uses the text font's emphasis weight. */
+  .prose :where(strong, b) {
+    @apply font-strong;
   }
 
   /* Typography colours follow the site tokens (black text, red links). */
@@ -299,25 +318,25 @@
   }
 
   .wp-nav-item {
-    @apply text-xl leading-[1.2] text-foreground font-bold flex-none flex flex-row items-center;
+    @apply text-xl leading-[1.2] text-foreground font-strong flex-none flex flex-row items-center;
   }
 
-  /* Links with an arrow and navigation links: 16px bold. */
+  /* Links with an arrow and navigation links: 16px, emphasis weight. */
   .wp-link-button {
-    @apply text-base font-bold leading-[1.2] text-foreground min-h-5 flex-none flex flex-row items-center w-max;
+    @apply text-base font-strong leading-[1.2] text-foreground min-h-5 flex-none flex flex-row items-center w-max;
   }
 
   /* Small uppercase labels, e.g. "Projekte" in the left column or breadcrumbs. */
   .wp-hint {
-    @apply text-base font-medium leading-[1.2] text-foreground min-h-5 flex-none flex flex-row items-center uppercase;
+    @apply text-base font-body leading-[1.2] text-foreground min-h-5 flex-none flex flex-row items-center uppercase;
   }
 
   .page-text-display-xl {
-    @apply text-[3rem] leading-none tracking-[-0.01em] md:text-[3.5rem] lg:text-[5.625rem] font-black md:text-balance;
+    @apply text-[3rem] leading-none tracking-[-0.01em] md:text-[3.5rem] lg:text-[5.625rem] font-heading font-black md:text-balance;
   }
 
   .page-text-display {
-    @apply text-[min(3rem,13vw)] leading-none tracking-[-0.01em] md:text-7xl lg:text-[5.625rem] font-black text-balance;
+    @apply text-[min(3rem,13vw)] leading-none tracking-[-0.01em] md:text-7xl lg:text-[5.625rem] font-heading font-black text-balance;
   }
 
   .page-text-display em,
@@ -326,21 +345,21 @@
   }
 
   .page-h1-dense {
-    @apply text-[2.5rem] md:text-5xl font-bold leading-[1.25] text-balance;
+    @apply text-[2.5rem] md:text-5xl font-heading font-bold leading-[1.25] text-balance;
   }
 
   /* Lead paragraph, e.g. the statement on the home page or the intro of a project. */
   .page-h1-excerpt,
   .page-lead {
-    @apply text-2xl md:text-[2.125rem] leading-[1.2] font-bold text-balance;
+    @apply text-2xl md:text-[2.125rem] leading-[1.2] font-heading font-bold text-balance;
   }
 
   .page-h2 {
-    @apply text-[2.5rem] leading-none md:text-5xl md:leading-[1.25] font-bold;
+    @apply text-[2.5rem] leading-none md:text-5xl md:leading-[1.25] font-heading font-bold;
   }
 
   .page-h2-balance {
-    @apply text-[2.5rem] leading-none md:text-5xl md:leading-[1.25] font-bold text-balance;
+    @apply text-[2.5rem] leading-none md:text-5xl md:leading-[1.25] font-heading font-bold text-balance;
   }
 
   .page-h2-balance em,
@@ -350,11 +369,11 @@
 
   /* Smaller section heading, e.g. "Bereit für den nächsten Schritt?" in the dark band. */
   .page-h2-small {
-    @apply text-[1.75rem] leading-[1.25] font-bold text-balance;
+    @apply text-[1.75rem] leading-[1.25] font-heading font-bold text-balance;
   }
 
   .page-h3 {
-    @apply text-xl leading-[1.3] font-bold text-balance;
+    @apply text-xl leading-[1.3] font-heading font-bold text-balance;
   }
 
   .page-bg-header {

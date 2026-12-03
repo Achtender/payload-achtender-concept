@@ -99,7 +99,7 @@ export function ProjectTags({ tags }: { tags?: string[] }) {
 /** Small bordered badge, e.g. "Auf Anfrage". */
 export function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="w-fit border border-current px-3 py-1 text-sm font-semibold uppercase">
+    <span className="w-fit border border-current px-3 py-1 text-sm font-strong uppercase">
       {children}
     </span>
   )

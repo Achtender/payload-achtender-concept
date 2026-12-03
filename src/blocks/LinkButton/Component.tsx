@@ -13,7 +13,7 @@ export function LinkButtonBlock({ appearance, link }: LinkButtonBlockProps) {
         <CMSLink
           {...link}
           appearance="plain"
-          className="inline-flex min-h-11 w-max items-center rounded bg-primary px-5 text-base font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="inline-flex min-h-11 w-max items-center rounded bg-primary px-5 text-base font-strong text-primary-foreground transition-colors hover:bg-primary/90"
         />
       ) : (
         <CMSLink {...link} />

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Lexend } from 'next/font/google'
 import localFont from 'next/font/local'
 import { draftMode } from 'next/headers'
 import React from 'react'
@@ -20,15 +21,23 @@ const satoshi = localFont({
   display: 'swap',
 })
 
+/* Text font. Downloaded at build time and served from this site, so the
+   browser never contacts Google. Lexend has no italic cut. */
+const lexend = Lexend({
+  subsets: ['latin'],
+  variable: '--font-lexend',
+  display: 'swap',
+})
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html lang="de" className={satoshi.variable}>
+    <html lang="de" className={`${satoshi.variable} ${lexend.variable}`}>
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-3 focus:text-base focus:font-bold focus:shadow-lg focus:outline-2 focus:outline-black"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-3 focus:text-base focus:font-strong focus:shadow-lg focus:outline-2 focus:outline-black"
         >
           Zum Inhalt springen
         </a>

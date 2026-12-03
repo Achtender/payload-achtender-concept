@@ -45,7 +45,7 @@ export function ProjectCard({ project }: { project: Project }) {
       </Link>
 
       <div className="text-base">
-        <Link href={href} className="mr-2 font-semibold hover:text-muted-foreground">
+        <Link href={href} className="mr-2 font-strong hover:text-muted-foreground">
           {project.title}
         </Link>
         <TagList tags={tags} />
