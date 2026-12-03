@@ -59,7 +59,7 @@ export async function HeroBlock(props: Props) {
 
   const columns = textColumns?.length ? (
     <div className="wp-row mt-2.5">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="wp-post-text-columns">
         {textColumns.map((column, index) => (
           <p key={column.id ?? index} className="whitespace-pre-line text-base">
             {column.text}

@@ -6,6 +6,7 @@ import { resolveHref, type LinkData } from '@/utilities/resolveLink'
 
 type CMSLinkProps = LinkData & {
   appearance?: 'arrow' | 'plain'
+  ariaCurrent?: React.AriaAttributes['aria-current']
   children?: React.ReactNode
   className?: string
   onClick?: React.MouseEventHandler<HTMLAnchorElement>
@@ -14,6 +15,7 @@ type CMSLinkProps = LinkData & {
 /** Renders a `link` field value from Payload. */
 export const CMSLink: React.FC<CMSLinkProps> = ({
   appearance = 'arrow',
+  ariaCurrent,
   children,
   className,
   label,
@@ -25,12 +27,35 @@ export const CMSLink: React.FC<CMSLinkProps> = ({
   if (!href) return null
 
   const content = children ?? label
+  // Files (e.g. PDFs) are not routes, so they skip the Next.js router.
+  const isFile = link.type === 'file'
 
   if (appearance === 'arrow') {
     return (
-      <ArrowLink href={href} newTab={newTab} className={className} onClick={onClick}>
+      <ArrowLink
+        href={href}
+        newTab={newTab}
+        className={className}
+        ariaCurrent={ariaCurrent}
+        nativeAnchor={isFile}
+        onClick={onClick}
+      >
         {content}
       </ArrowLink>
+    )
+  }
+
+  if (isFile) {
+    return (
+      <a
+        href={href}
+        className={className}
+        target={newTab ? '_blank' : undefined}
+        rel={newTab ? 'noopener noreferrer' : undefined}
+        onClick={onClick}
+      >
+        {content}
+      </a>
     )
   }
 
@@ -40,6 +65,7 @@ export const CMSLink: React.FC<CMSLinkProps> = ({
       className={className}
       target={newTab ? '_blank' : undefined}
       rel={newTab ? 'noopener noreferrer' : undefined}
+      aria-current={ariaCurrent}
       onClick={onClick}
     >
       {content}

@@ -14,76 +14,135 @@ export async function SiteFooter() {
       ? footer.newsletterForm
       : null
 
+  const addressLines = [
+    settings.companyName,
+    settings.street,
+    [settings.postalCode, settings.city].filter(Boolean).join(' '),
+  ].filter((line): line is string => Boolean(line))
+
+  const phoneHref = settings.phone?.replace(/[^+\d]/g, '')
+
   return (
     <footer className="wp-footer mt-10 border-t border-t-foreground">
-      <div className="wp-section py-20!">
-        <div className="wp-row grid! grid-cols-1 gap-x-6 gap-y-20 lg:grid-cols-12">
-          <div className="flex min-h-full flex-col gap-10 lg:col-span-5">
-            <BrandLogo appearance="narrow" />
+      <div className="wp-section pt-20! pb-0!">
+        <div className="wp-row grid! grid-cols-1 gap-x-6 gap-y-16 lg:grid-cols-12">
+          {/* <BrandLogo appearance="narrow" /> */}
+          <BrandLogo appearance="default" />
+        </div>
+        <div className="wp-row grid! grid-cols-1 gap-x-6 gap-y-16 lg:grid-cols-12">
+          <div className="flex flex-col gap-10 lg:col-span-5">
+            {addressLines.length ? (
+              <div className="flex flex-col gap-3">
+                <h2 className="wp-hint sr-only">Kontakt</h2>
+                <address className="flex flex-col gap-10 text-base not-italic">
+                  {/* disabled for now */}
+                  {/* {addressLines.map((line) => (
+
+                    <span key={line}>{line}</span>
+                  ))} */}
+
+                  {(settings.phone || settings.email) && (
+                    <div className="flex flex-col gap-2">
+                      {settings.phone && phoneHref ? (
+                        <a
+                          href={`tel:${phoneHref}`}
+                          className="inline-flex w-max items-center font-bold hover:text-primary"
+                        >
+                          {settings.phone}
+                        </a>
+                      ) : null}
+
+                      {settings.email ? (
+                        <a
+                          href={`mailto:${settings.email}`}
+                          className="inline-flex w-max items-center font-bold hover:text-primary"
+                        >
+                          {settings.email}
+                        </a>
+                      ) : null}
+                    </div>
+                  )}
+                </address>
+              </div>
+            ) : null}
 
             {footer.socialLinks?.length ? (
-              <ul className="flex flex-row flex-wrap gap-x-6" aria-label="Social Media">
-                {footer.socialLinks.map((row, index) =>
-                  row.link ? (
-                    <li key={row.id ?? index}>
-                      <CMSLink {...row.link} />
-                    </li>
-                  ) : null,
-                )}
-              </ul>
-            ) : null}
-
-            {newsletterForm ? (
-              <div className="mt-10 flex flex-col">
-                <NewsletterForm form={newsletterForm} />
-              </div>
-            ) : null}
-          </div>
-
-          <div className="flex min-h-full flex-col gap-10 lg:col-span-7 lg:col-start-6 xl:col-span-6 xl:col-start-7">
-            {settings.email ? (
-              <div>
-                <a
-                  href={`mailto:${settings.email}`}
-                  className="text-[2.125rem] font-bold leading-[1.2] hover:text-primary"
-                >
-                  {settings.email}
-                </a>
-              </div>
-            ) : null}
-
-            {footer.footerNav?.length ? (
-              <nav aria-label="Navigation im Fußbereich">
-                <ul className="flex flex-col gap-x-6 sm:flex-row sm:flex-wrap">
-                  {footer.footerNav.map((row, index) =>
+              <nav aria-label="Social Media">
+                <ul className="flex flex-row flex-wrap gap-x-6">
+                  {footer.socialLinks.map((row, index) =>
                     row.link ? (
-                      <li key={row.id ?? index} className="wp-link-button">
-                        <CMSLink {...row.link} appearance="plain" className="hover:text-primary" />
+                      <li key={row.id ?? index}>
+                        <CMSLink {...row.link} className="py-3 hover:text-primary" />
                       </li>
                     ) : null,
                   )}
                 </ul>
               </nav>
             ) : null}
+          </div>
 
-            <div className="mt-auto flex flex-row flex-wrap gap-6 text-sm font-medium">
-              <span>
-                © {new Date().getFullYear()}{' '}
-                <Link href="/" className="hover:text-primary">
-                  {settings.companyName}
-                </Link>
-              </span>
-              {footer.legalLinks?.map((row, index) =>
-                row.link ? (
-                  <CMSLink
-                    key={row.id ?? index}
-                    {...row.link}
-                    appearance="plain"
-                    className="hover:text-primary"
-                  />
-                ) : null,
-              )}
+          <div className="flex flex-col gap-12 lg:col-span-7 lg:col-start-6 xl:col-span-6 xl:col-start-7">
+            <div className="grid gap-12 sm:grid-cols-3">
+              {footer.footerNav?.length ? (
+                <nav aria-labelledby="footer-nav-heading" className="flex flex-col gap-3">
+                  <h2 id="footer-nav-heading" className="wp-hint sr-only">
+                    Navigation
+                  </h2>
+                  <ul className="flex flex-col">
+                    {footer.footerNav.map((row, index) =>
+                      row.link ? (
+                        <li key={row.id ?? index} className="wp-link-button">
+                          <CMSLink
+                            {...row.link}
+                            appearance="plain"
+                            className="flex h-8 items-center hover:text-primary"
+                          />
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </nav>
+              ) : null}
+
+              {newsletterForm ? (
+                <section
+                  aria-labelledby="footer-newsletter-heading"
+                  className="flex flex-col gap-3 sm:col-span-2"
+                >
+                  <h2 id="footer-newsletter-heading" className="wp-hint sr-only">
+                    Newsletter
+                  </h2>
+                  <NewsletterForm form={newsletterForm} />
+                </section>
+              ) : null}
             </div>
+          </div>
+        </div>
+
+        <div className="wp-row mt-16 border-t border-border py-6">
+          <div className="flex flex-col gap-4 text-sm font-medium sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <span className="flex flex-wrap items-center gap-x-2">
+              © {new Date().getFullYear()}
+              <Link href="/" className="inline-flex items-center hover:text-primary">
+                {settings.companyName}
+              </Link>
+            </span>
+
+            {footer.legalLinks?.length ? (
+              <ul className="flex flex-col gap-x-6 sm:flex-row sm:flex-wrap">
+                {footer.legalLinks.map((row, index) =>
+                  row.link ? (
+                    <li key={row.id ?? index}>
+                      <CMSLink
+                        {...row.link}
+                        appearance="plain"
+                        className="flex items-center hover:text-primary"
+                      />
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            ) : null}
           </div>
         </div>
       </div>

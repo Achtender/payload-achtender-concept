@@ -86,8 +86,17 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
       lastScrollYRef.current = currentY
     }
 
+    // Never leave keyboard focus inside an off-screen header: reveal it as soon
+    // as focus enters, e.g. when tabbing back to the navigation.
+    const header = headerRef.current
+    const handleFocusIn = () => setVisible(true)
+    header?.addEventListener('focusin', handleFocusIn)
+
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    return () => {
+      header?.removeEventListener('focusin', handleFocusIn)
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [stuck, visible, reading, mode, setReading])
 
   return (

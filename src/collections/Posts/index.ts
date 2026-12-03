@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+import { postBlocks } from '@/blocks'
 import { articleLexical } from '@/fields/defaultLexical'
 import { pathField, publishedAtField, seoTab, slugField } from '@/fields/common'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidateSite'
@@ -59,7 +60,18 @@ export const Posts: CollectionConfig<'posts'> = {
               label: 'Beitragsbild',
               relationTo: 'media',
               admin: {
-                description: 'Wird in Übersichten und oben im Beitrag angezeigt.',
+                description:
+                  'Vorschaubild in Übersichten. Wird auch beim Teilen in sozialen Medien verwendet, falls im SEO-Tab kein Meta-Bild gesetzt ist. Erscheint nicht im Beitrag selbst.',
+              },
+            },
+            {
+              name: 'headerImage',
+              type: 'upload',
+              label: 'Großes Bild unter dem Titel',
+              relationTo: 'media',
+              admin: {
+                description:
+                  'Optional. Wird nur im Beitrag groß unter der Überschrift angezeigt (16:9), nicht in Übersichten oder beim Teilen.',
               },
             },
             {
@@ -77,6 +89,18 @@ export const Posts: CollectionConfig<'posts'> = {
               label: 'Text',
               editor: articleLexical,
               required: true,
+            },
+            {
+              name: 'layout',
+              type: 'blocks',
+              label: 'Zusätzliche Abschnitte',
+              labels: { singular: 'Abschnitt', plural: 'Abschnitte' },
+              blocks: postBlocks,
+              admin: {
+                initCollapsed: true,
+                description:
+                  'Optional. Erscheinen unter dem Text, z. B. Bildergalerie, Häufige Fragen oder Download. Die meisten Beiträge brauchen keine.',
+              },
             },
           ],
         },

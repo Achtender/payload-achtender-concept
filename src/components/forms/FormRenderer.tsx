@@ -58,7 +58,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
   // the newsletter form in the footer 20px bold labels and boxed fields.
   const labelClass = cn('font-bold leading-[1.2]', isCompact ? 'text-xl' : 'text-2xl')
   const compactFieldClass =
-    'w-full min-w-0 rounded-[2px] border border-border bg-white px-4 text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-black disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive'
+    'w-full min-w-0 rounded-[2px] border border-foreground/50 bg-white px-4 text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-black disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive'
 
   const {
     control,
@@ -318,8 +318,8 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
       noValidate
       onSubmit={handleSubmit(onSubmit)}
       className={cn(
-        'relative grid grid-cols-12 gap-x-6',
-        isCompact ? 'gap-y-6 pr-12' : 'gap-y-5',
+        'relative grid grid-cols-12',
+        isCompact ? 'gap-x-3 gap-y-6 pr-12 sm:gap-x-6 sm:pr-14' : 'gap-x-6 gap-y-5',
         className,
       )}
     >
@@ -339,7 +339,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
       <div
         className={cn(
           'col-span-12',
-          isCompact ? 'absolute right-0 top-[2.625rem]' : 'flex flex-col gap-3',
+          isCompact ? 'absolute right-0 top-[2.375rem]' : 'flex flex-col gap-3',
         )}
       >
         <button
@@ -348,8 +348,8 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
           className={cn(
             'group flex items-center transition-colors disabled:opacity-50',
             isCompact
-              ? 'size-8 justify-center rounded-[2px] bg-secondary text-foreground hover:bg-foreground hover:text-secondary'
-              : 'h-8 w-max rounded bg-primary px-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90',
+              ? 'size-11 justify-center rounded-[2px] bg-secondary text-foreground hover:bg-foreground hover:text-secondary'
+              : 'min-h-11 w-max rounded bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90',
           )}
         >
           {isCompact ? (

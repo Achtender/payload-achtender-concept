@@ -15,7 +15,7 @@ const labels = {
 
 type User = { id: number | string; email: string; name?: string | null }
 
-const linkClassName = 'whitespace-nowrap text-white/90 hover:text-white hover:underline'
+const linkClassName = 'whitespace-nowrap hover:underline'
 
 /**
  * Bar with links to the admin panel, only visible to logged-in editors.
@@ -52,7 +52,7 @@ export function AdminBar({ preview }: { preview?: boolean }) {
       <div
         role="region"
         aria-label="Redaktion"
-        className="fixed inset-x-0 bottom-0 z-40 flex h-9 items-center border-t border-white/15 bg-black/90 text-sm text-white backdrop-blur max-sm:hidden"
+        className="fixed inset-0 top-auto z-40 flex h-9 items-center border-t bg-muted text-sm  max-sm:hidden"
       >
         <div className="wp-section py-0!">
           <div className="wp-row flex-row! items-center gap-4!">

@@ -19,11 +19,18 @@ export async function CollectionFeedBlock(props: Props) {
   const content = await renderFeed(props)
   if (!content) return null
 
+  const isGenericMoreLink = link?.label?.trim().toLowerCase() === 'mehr'
   const moreLink =
     enableLink && link ? (
       <CMSLink {...link}>
-        {link.label}
-        {heading ? <span className="sr-only">: {heading}</span> : null}
+        {isGenericMoreLink && heading ? (
+          <>
+            <span aria-hidden>{link.label}</span>
+            <span className="sr-only">Alle ansehen: {heading}</span>
+          </>
+        ) : (
+          link.label
+        )}
       </CMSLink>
     ) : null
 

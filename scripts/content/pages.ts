@@ -53,13 +53,25 @@ async function accordion(
   }
 }
 
-type Feature = { title: string; text: string; link?: [string, string]; badge?: string }
+type Feature = {
+  title: string
+  text: string
+  link?: [string, string]
+  badge?: string
+  /** Upload URL of the old site, only shown with the style `imageCards`. */
+  image?: string
+}
 
 async function features(
   ctx: ContentContext,
   heading: string,
   items: Feature[],
-  options: { intro?: string; columns?: '2' | '3'; style?: 'plain' | 'cards' } = {},
+  options: {
+    intro?: string
+    columns?: '2' | '3'
+    style?: 'plain' | 'cards' | 'imageCards'
+    anchor?: string
+  } = {},
 ): Promise<Block> {
   return {
     blockType: 'featureGrid',
@@ -67,13 +79,49 @@ async function features(
     intro: options.intro,
     style: options.style ?? 'plain',
     columns: options.columns ?? '3',
+    anchor: options.anchor,
     items: await Promise.all(
       items.map(async (item) => ({
         title: item.title,
         text: item.text,
         badge: item.badge,
+        image: item.image ? await ctx.img(item.image) : undefined,
         enableLink: Boolean(item.link),
         link: item.link ? await ctx.link(...item.link) : undefined,
+      })),
+    ),
+  }
+}
+
+type Resource = {
+  title: string
+  /** Path of the new site or an external URL. */
+  target: string
+  description?: string
+  meta?: string
+  /** Upload URL of the old site. */
+  image?: string
+}
+
+async function resources(
+  ctx: ContentContext,
+  heading: string,
+  items: Resource[],
+  options: { intro?: string; anchor?: string } = {},
+): Promise<Block> {
+  return {
+    blockType: 'resourceList',
+    heading,
+    intro: options.intro,
+    anchor: options.anchor,
+    items: await Promise.all(
+      items.map(async (item) => ({
+        title: item.title,
+        description: item.description,
+        meta: item.meta,
+        image: item.image ? await ctx.img(item.image) : undefined,
+        // The link has no label field: the title is the link text.
+        link: await ctx.link(item.target),
       })),
     ),
   }
@@ -140,7 +188,8 @@ async function projectFeed(
     headingStyle: options.label === false ? 'none' : 'label',
     heading: options.label === false ? undefined : 'Projekte',
     enableLink: options.label !== false,
-    link: options.label === false ? undefined : await ctx.link('/referenzen', 'Mehr'),
+    link:
+      options.label === false ? undefined : await ctx.link('/referenzen', 'Alle Projekte ansehen'),
   }
 }
 
@@ -185,10 +234,10 @@ export const pages: PageSpec[] = [
     wpSlug: 'homepage',
     showProjectCta: false,
     layout: async (ctx) => [
-      await hero(ctx, ['Verlässlich,', '<em>kreativ</em>,', 'lecker!'], {
+      await hero(ctx, ['Kommunikation,', 'die <em>Menschen</em>', 'erreicht.'], {
         variant: 'home',
         tagline:
-          'Achtender pflegt einen kooperativen, den Menschen zugewandten Stil. Wir sind regional verwurzelt, stehen zu unserem Wort und glauben an die Vielfalt der Menschen. Der Rest ist gutes Essen.',
+          'Verlässlich, kreativ, lecker! Achtender ist die Werbeagentur aus Schwäbisch Gmünd. Wir verbinden Strategie, Design und digitale Lösungen – kooperativ, regional und mit dem Anspruch, Marken langfristig sichtbar zu machen. Der Rest ist gutes Essen.',
       }),
       {
         blockType: 'statement',
@@ -196,21 +245,21 @@ export const pages: PageSpec[] = [
         link: await ctx.link('/agentur/#unser-team', 'Unser Team', { newTab: false }),
       },
       await projectFeed(ctx, { limit: 4, shuffle: true }),
-      await features(ctx, 'Dabei helfen wir', [
+      await features(ctx, 'Unsere Leistungen', [
         {
           title: 'Werbeagentur',
           text: 'Wir entwickeln strategische Kommunikation, die funktioniert. Im Fokus stehen präzise Kampagnendesigns und Inhalte, die Wirkung zeigen. Unser Ziel: Marken schaffen, die konsistent auftreten, Haltung zeigen und nachhaltig wahrgenommen werden.',
-          link: ['/werbeagentur', 'Zur Werbeagentur'],
+          link: ['/werbeagentur', 'Werbeagentur entdecken'],
         },
         {
           title: 'Digitale Lösungen',
           text: 'Wir entwickeln digitale Produkte, die zuverlässig performen. Mit unseren WordPress-Services, Hosting-Lösungen, SEO-Betreuung und SEA-Kampagnen schaffen wir die Verbindung zwischen überzeugendem Design, technischer Stabilität und nachhaltiger Sichtbarkeit im Netz.',
-          link: ['/digitale-loesungen', 'Zu den digitalen Lösungen'],
+          link: ['/digitale-loesungen', 'Digitale Lösungen entdecken'],
         },
         {
-          title: 'Strategische Beratung & Konzeption',
+          title: 'Strategie & Beratung',
           text: 'Gute Kommunikation beginnt nicht mit Gestaltung oder Technik, sondern mit Verständnis. Wir begleiten Unternehmen bereits in der Analyse- und Strategiephase: Gemeinsam klären wir Ziele, Zielgruppen, Inhalte und Prioritäten und schaffen so die Grundlage für nachhaltige Kommunikation.',
-          link: ['/strategie-beratung', 'Zur strategischen Beratung'],
+          link: ['/strategie-beratung', 'Beratung entdecken'],
         },
       ]),
       {
@@ -222,12 +271,12 @@ export const pages: PageSpec[] = [
         headingStyle: 'label',
         heading: 'Unsere Kunden',
         enableLink: true,
-        link: await ctx.link('/kunden', 'Mehr'),
+        link: await ctx.link('/kunden', 'Alle Kunden ansehen'),
       },
       { blockType: 'callToAction', tone: 'light', useDefaults: true, showContact: true },
       {
         blockType: 'mediaText',
-        heading: 'Linsen mit Spätzle, oifach guad!',
+        heading: 'Linsen mit Spätzle – einfach gut!',
         content: await ctx.rt(
           '<p>„Linsen mit Spätzle“ steht bei Achtender für das, was uns wichtig ist: Austausch, Authentizität und gemeinsames Denken. Unser regelmäßiges Kochevent „Linsen mit Spätzle“ ist mehr als ein gemeinsames Essen, es ist ein Stück gelebte Agenturkultur. Hier treffen sich Kunden, Partner und Freunde zum Austausch, zum Lachen und zum Vernetzen. Gute Gespräche, neue Impulse und echtes Miteinander – das ist unser Rezept für gelungene Zusammenarbeit.</p>',
         ),
@@ -335,6 +384,94 @@ export const pages: PageSpec[] = [
           links: [['/digitale-loesungen/workshops', 'Mehr erfahren']],
         },
       ]),
+      // Proposed replacement for the accordion above (kept for comparison): ongoing
+      // services as image cards, project-based offers as text cards, then resources.
+      await features(
+        ctx,
+        'Unsere Leistungen',
+        [
+          {
+            title: 'Service für WordPress-Webseiten',
+            text: 'Updates, Sicherheitschecks und Performance-Optimierung: Wir halten Ihre WordPress-Website stabil, sicher und funktional – egal, ob wir sie gebaut haben oder nicht.',
+            image: `${UPLOADS}/2026/10/ae-showcase-praxisklinik-keweloh.avif`,
+            link: ['/digitale-loesungen/wordpress-service', 'Servicepakete ansehen'],
+          },
+          {
+            title: 'Hosting & Betreuung',
+            text: 'Sichere, schnelle und verlässliche Infrastruktur mit hoher Verfügbarkeit und persönlichem Support – für Websites, die jederzeit erreichbar sind.',
+            image: `${UPLOADS}/2026/09/ae-hylab-showcase.avif`,
+            link: ['/digitale-loesungen/wordpress-hosting', 'Zum Hosting-Angebot'],
+          },
+          {
+            title: 'Suchmaschinen-Optimierung (SEO)',
+            text: 'Technische Optimierung, Keyword-Strategie und gute Inhalte: Wir verbessern Rankings und bringen Ihre Zielgruppe nachhaltig und messbar auf Ihre Website.',
+            image: `${UPLOADS}/2026/10/ae-showcase-walter-solar.avif`,
+            link: ['/digitale-loesungen/suchmaschinenoptimierung', 'SEO-Leistungen ansehen'],
+          },
+          {
+            title: 'Google Ads Kampagnen (SEA)',
+            text: 'Von der Strategie über Anzeigen und Budget bis zum Monitoring: Kampagnen, die Klicks in qualifizierte Leads und echte Kunden verwandeln.',
+            image: `${UPLOADS}/2026/10/ae-showcase-ok-go.avif`,
+            link: ['/digitale-loesungen/ads-kampagnen', 'Google Ads ansehen'],
+          },
+        ],
+        { style: 'imageCards', columns: '2', anchor: 'leistungen' },
+      ),
+      await features(
+        ctx,
+        'Für Projekte und Teams',
+        [
+          {
+            title: 'Webentwicklung für Agenturen und Freelancer',
+            text: 'Komplette Entwicklung, Schnittstellen oder individuelle Funktionen: Wir liefern skalierbare Lösungen, die sich nahtlos in Ihre Projekte einfügen.',
+            link: ['/digitale-loesungen/fuer-agenturen-und-freelancer', 'Zusammenarbeit ansehen'],
+          },
+          {
+            title: 'Digital Signage',
+            text: 'Inhalte dort zeigen, wo sie wirken – im Eingangsbereich, am Point of Sale oder auf Veranstaltungen. Zentral gesteuert und in Echtzeit aktualisierbar.',
+            link: ['/projekt-starten', 'Digital Signage anfragen'],
+          },
+          {
+            title: 'Workshops und Mitarbeiterschulung',
+            text: 'Redakteurschulungen, Tool-Einweisungen und Marketing-Software: praxisnahe Workshops, die Ihr Team eigenständig machen.',
+            link: ['/digitale-loesungen/workshops', 'Workshops ansehen'],
+          },
+        ],
+        { style: 'cards', columns: '3' },
+      ),
+      await resources(
+        ctx,
+        'Wissen zum Nachlesen',
+        [
+          {
+            title: 'In KI-Suchen gefunden werden: Wie Ihre Website in ChatGPT & Co. auftaucht',
+            target:
+              '/aktuelles/blog/in-ki-suchen-gefunden-werden-wie-ihre-website-in-chatgpt-co-auftaucht',
+            meta: 'Blogartikel · SEO',
+          },
+          {
+            title: 'Warum SEO und UX zusammengehören',
+            target:
+              '/aktuelles/blog/warum-seo-und-ux-zusammengehoeren-und-wie-sie-damit-ihre-regionale-sichtbarkeit-steigern-koennen',
+            description: 'Und wie Sie damit Ihre regionale Sichtbarkeit steigern können.',
+            meta: 'Blogartikel · SEO',
+          },
+          {
+            title: '5 Schritte zur Verbesserung Ihrer Website-Performance',
+            target: '/aktuelles/blog/5-schritte-zur-verbesserung-ihrer-website-performance',
+            meta: 'Blogartikel · Performance',
+          },
+          {
+            title: 'Barrierefreiheit im Web: Warum Sie jetzt handeln sollten',
+            target: '/aktuelles/blog/barrierefreiheit-im-web-warum-sie-jetzt-handeln-sollten',
+            meta: 'Blogartikel · Barrierefreiheit',
+          },
+        ],
+        {
+          intro:
+            'Leitfäden und Hintergründe zu Sichtbarkeit, Performance und Barrierefreiheit – zum Einlesen vor dem ersten Gespräch.',
+        },
+      ),
       await postFeed(ctx, {
         categories: ['/aktuelles/blog'],
         heading: 'Blog',

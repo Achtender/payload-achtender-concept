@@ -28,8 +28,12 @@ export const FeatureGrid: Block = {
           options: [
             { label: 'Schlicht', value: 'plain' },
             { label: 'Karten mit Linien', value: 'cards' },
+            { label: 'Bildkarten', value: 'imageCards' },
           ],
-          admin: { width: '50%' },
+          admin: {
+            width: '50%',
+            description: 'Bildkarten zeigen das Bild der Kachel; die ganze Karte ist klickbar.',
+          },
         },
         {
           name: 'columns',
@@ -74,6 +78,16 @@ export const FeatureGrid: Block = {
               admin: { width: '30%', description: 'Z. B. „Auf Anfrage“' },
             },
           ],
+        },
+        {
+          name: 'image',
+          type: 'upload',
+          label: 'Bild',
+          relationTo: 'media',
+          admin: {
+            condition: (_, __, { blockData }) => blockData?.style === 'imageCards',
+            description: 'Format 4:3. Ohne Bild bleibt die Karte textbasiert.',
+          },
         },
         {
           name: 'text',

@@ -4,7 +4,7 @@ import { Media } from '@/components/Media'
 import type { Customer } from '@/payload-types'
 
 const focusRing =
-  'group block focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
+  'group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2'
 
 /** Customer logo; name and location appear on hover and focus. */
 export function CustomerTile({ customer }: { customer: Customer }) {
@@ -41,9 +41,7 @@ export function CustomerTile({ customer }: { customer: Customer }) {
           {inner}
         </a>
       ) : (
-        <div tabIndex={0} aria-label={label} className={focusRing}>
-          {inner}
-        </div>
+        <div>{inner}</div>
       )}
     </li>
   )

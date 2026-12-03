@@ -1,8 +1,10 @@
 import React from 'react'
 
+import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { type BreadcrumbItem, Breadcrumbs } from '@/components/Breadcrumbs'
 import { PostCard, postMeta } from '@/components/cards/PostCard'
 import { PostCarousel } from '@/components/cards/PostCarousel'
+import { imageSizes, Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 import type { Post } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
@@ -26,6 +28,10 @@ export async function PostView({
   const morePosts = related.filter((item) => item.id !== post.id).slice(0, 3)
 
   const image = post.heroImage && typeof post.heroImage === 'object' ? post.heroImage : null
+  // Shown only inside the post; the Beitragsbild (heroImage) is for cards and sharing.
+  const headerImage =
+    post.headerImage && typeof post.headerImage === 'object' ? post.headerImage : null
+  const sections = post.layout ?? []
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -51,6 +57,21 @@ export async function PostView({
         </div>
       </div>
 
+      {headerImage ? (
+        <div className="wp-section">
+          <div className="wp-row">
+            <Media
+              resource={headerImage}
+              className="relative aspect-video w-full overflow-hidden bg-muted"
+              imgClassName="object-cover"
+              size={imageSizes.full}
+              fill
+              loading="eager"
+            />
+          </div>
+        </div>
+      ) : null}
+
       <div className="wp-section">
         <div className="wp-row grid! grid-cols-2 md:grid-cols-12">
           <div className="col-span-2 md:col-span-10 lg:col-span-8">
@@ -61,6 +82,17 @@ export async function PostView({
           </div>
         </div>
       </div>
+
+      {sections.length ? (
+        <>
+          <div className="wp-section">
+            <div className="wp-row">
+              <hr className="border-border" />
+            </div>
+          </div>
+          <RenderBlocks blocks={sections} />
+        </>
+      ) : null}
 
       {morePosts.length ? (
         <section className="wp-section" aria-labelledby="more-posts">

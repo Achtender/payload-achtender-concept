@@ -177,6 +177,7 @@ export interface Page {
         | AccordionBlock
         | FeatureGridBlock
         | LinkListBlock
+        | ResourceListBlock
         | GalleryBlock
         | CollectionFeedBlock
         | CallToActionBlock
@@ -299,7 +300,7 @@ export interface StatementBlock {
    */
   text: string;
   link?: {
-    type?: ('reference' | 'custom') | null;
+    type?: ('reference' | 'custom' | 'file') | null;
     newTab?: boolean | null;
     reference?:
       | ({
@@ -318,6 +319,10 @@ export interface StatementBlock {
      * Z. B. https://…, /pfad/, mailto:… oder tel:…
      */
     url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
     label?: string | null;
   };
   /**
@@ -336,9 +341,13 @@ export interface Post {
   id: number;
   title: string;
   /**
-   * Wird in Übersichten und oben im Beitrag angezeigt.
+   * Vorschaubild in Übersichten. Wird auch beim Teilen in sozialen Medien verwendet, falls im SEO-Tab kein Meta-Bild gesetzt ist. Erscheint nicht im Beitrag selbst.
    */
   heroImage?: (number | null) | Media;
+  /**
+   * Optional. Wird nur im Beitrag groß unter der Überschrift angezeigt (16:9), nicht in Übersichten oder beim Teilen.
+   */
+  headerImage?: (number | null) | Media;
   /**
    * Optional. Wird als Meta-Beschreibung verwendet, falls im SEO-Tab keine gesetzt ist.
    */
@@ -358,6 +367,10 @@ export interface Post {
     };
     [k: string]: unknown;
   };
+  /**
+   * Optional. Erscheinen unter dem Text, z. B. Bildergalerie, Häufige Fragen oder Download. Die meisten Beiträge brauchen keine.
+   */
+  layout?: (GalleryBlock | AccordionBlock | TextBlock)[] | null;
   meta?: {
     title?: string | null;
     /**
@@ -492,45 +505,54 @@ export interface FolderInterface {
   createdAt: string;
 }
 /**
- * Beiträge liegen unterhalb des Pfads ihrer Kategorie, z. B. /aktuelles/blog/<beitrag>/. Gibt es keine Seite mit dem Pfad der Kategorie, wird automatisch eine Übersicht angezeigt.
- *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
+ * via the `definition` "GalleryBlock".
  */
-export interface Category {
-  id: number;
-  title: string;
+export interface GalleryBlock {
+  layout: 'pairs' | 'single' | 'row' | 'strip';
   /**
-   * Optional. Standard ist der Titel der Kategorie.
+   * Optional. Kleine Beschriftung links neben den Bildern, z. B. „Räume mieten“.
    */
-  archiveTitle?: string | null;
-  /**
-   * Wird als Meta-Beschreibung der Übersichtsseite verwendet.
-   */
-  description?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  /**
-   * Bestimmt die URL, z. B. /digitale-loesungen/<slug>/
-   */
-  parent?: (number | null) | Category;
-  breadcrumbs?:
+  label?: string | null;
+  labelLink?: {
+    type?: ('reference' | 'custom' | 'file') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
+    label?: string | null;
+  };
+  images?:
     | {
-        doc?: (number | null) | Category;
-        url?: string | null;
-        label?: string | null;
+        image: number | Media;
         id?: string | null;
       }[]
     | null;
   /**
-   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
    */
-  path?: string | null;
-  updatedAt: string;
-  createdAt: string;
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
 }
 /**
  * Die Reihenfolge lässt sich per Drag-and-drop in der Listenansicht ändern.
@@ -588,52 +610,6 @@ export interface Project {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "GalleryBlock".
- */
-export interface GalleryBlock {
-  layout: 'pairs' | 'single' | 'row' | 'strip';
-  /**
-   * Optional. Kleine Beschriftung links neben den Bildern, z. B. „Räume mieten“.
-   */
-  label?: string | null;
-  labelLink?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null)
-      | ({
-          relationTo: 'projects';
-          value: number | Project;
-        } | null);
-    /**
-     * Z. B. https://…, /pfad/, mailto:… oder tel:…
-     */
-    url?: string | null;
-    label?: string | null;
-  };
-  images?:
-    | {
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'gallery';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ProjectIntroBlock".
  */
 export interface ProjectIntroBlock {
@@ -679,7 +655,7 @@ export interface ProjectRevealBlock {
   label?: string | null;
   enableLabelLink?: boolean | null;
   labelLink?: {
-    type?: ('reference' | 'custom') | null;
+    type?: ('reference' | 'custom' | 'file') | null;
     newTab?: boolean | null;
     reference?:
       | ({
@@ -698,6 +674,10 @@ export interface ProjectRevealBlock {
      * Z. B. https://…, /pfad/, mailto:… oder tel:…
      */
     url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
     label?: string | null;
   };
   imageOne?: (number | null) | Media;
@@ -777,7 +757,7 @@ export interface TextBlock {
         links?:
           | {
               link: {
-                type?: ('reference' | 'custom') | null;
+                type?: ('reference' | 'custom' | 'file') | null;
                 newTab?: boolean | null;
                 reference?:
                   | ({
@@ -796,6 +776,10 @@ export interface TextBlock {
                  * Z. B. https://…, /pfad/, mailto:… oder tel:…
                  */
                 url?: string | null;
+                /**
+                 * Z. B. ein PDF zum Herunterladen.
+                 */
+                file?: (number | null) | Media;
                 label: string;
               };
               id?: string | null;
@@ -810,7 +794,7 @@ export interface TextBlock {
   links?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -829,6 +813,10 @@ export interface TextBlock {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -877,7 +865,7 @@ export interface AccordionBlock {
         links?:
           | {
               link: {
-                type?: ('reference' | 'custom') | null;
+                type?: ('reference' | 'custom' | 'file') | null;
                 newTab?: boolean | null;
                 reference?:
                   | ({
@@ -896,6 +884,10 @@ export interface AccordionBlock {
                  * Z. B. https://…, /pfad/, mailto:… oder tel:…
                  */
                 url?: string | null;
+                /**
+                 * Z. B. ein PDF zum Herunterladen.
+                 */
+                file?: (number | null) | Media;
                 label: string;
               };
               id?: string | null;
@@ -932,7 +924,7 @@ export interface LinkListBlock {
   links?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -951,6 +943,10 @@ export interface LinkListBlock {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -989,7 +985,7 @@ export interface MediaTextBlock {
   links?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -1008,6 +1004,10 @@ export interface MediaTextBlock {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -1050,7 +1050,7 @@ export interface CallToActionBlock {
   links?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -1069,6 +1069,10 @@ export interface CallToActionBlock {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -1095,6 +1099,47 @@ export interface Tag {
    */
   generateSlug?: boolean | null;
   slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Beiträge liegen unterhalb des Pfads ihrer Kategorie, z. B. /aktuelles/blog/<beitrag>/. Gibt es keine Seite mit dem Pfad der Kategorie, wird automatisch eine Übersicht angezeigt.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  title: string;
+  /**
+   * Optional. Standard ist der Titel der Kategorie.
+   */
+  archiveTitle?: string | null;
+  /**
+   * Wird als Meta-Beschreibung der Übersichtsseite verwendet.
+   */
+  description?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Bestimmt die URL, z. B. /digitale-loesungen/<slug>/
+   */
+  parent?: (number | null) | Category;
+  breadcrumbs?:
+    | {
+        doc?: (number | null) | Category;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Wird automatisch aus Slug und übergeordneten Seiten berechnet.
+   */
+  path?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1133,7 +1178,10 @@ export interface ProseBlock {
 export interface FeatureGridBlock {
   heading?: string | null;
   intro?: string | null;
-  style?: ('plain' | 'cards') | null;
+  /**
+   * Bildkarten zeigen das Bild der Kachel; die ganze Karte ist klickbar.
+   */
+  style?: ('plain' | 'cards' | 'imageCards') | null;
   columns?: ('2' | '3') | null;
   items?:
     | {
@@ -1142,10 +1190,14 @@ export interface FeatureGridBlock {
          * Z. B. „Auf Anfrage“
          */
         badge?: string | null;
+        /**
+         * Format 4:3. Ohne Bild bleibt die Karte textbasiert.
+         */
+        image?: (number | null) | Media;
         text?: string | null;
         enableLink?: boolean | null;
         link?: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -1164,6 +1216,10 @@ export interface FeatureGridBlock {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label?: string | null;
         };
         id?: string | null;
@@ -1177,6 +1233,68 @@ export interface FeatureGridBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'featureGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ResourceListBlock".
+ */
+export interface ResourceListBlock {
+  /**
+   * Z. B. „Ressourcen“, „Wissen zum Nachlesen“, „Downloads“
+   */
+  heading?: string | null;
+  intro?: string | null;
+  items?:
+    | {
+        title: string;
+        /**
+         * Z. B. „Leitfaden · 4 Min.“. Bei Dateien leer lassen: Typ und Größe werden automatisch ergänzt.
+         */
+        meta?: string | null;
+        description?: string | null;
+        /**
+         * Optional. Wird als kleines Vorschaubild gezeigt.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Seite, Beitrag, eigene URL oder Datei (z. B. PDF). Der Titel ist der Linktext.
+         */
+        link?: {
+          type?: ('reference' | 'custom' | 'file') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  tone?: ('none' | 'cream' | 'mint') | null;
+  /**
+   * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'resourceList';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1206,7 +1324,7 @@ export interface CollectionFeedBlock {
   heading?: string | null;
   enableLink?: boolean | null;
   link?: {
-    type?: ('reference' | 'custom') | null;
+    type?: ('reference' | 'custom' | 'file') | null;
     newTab?: boolean | null;
     reference?:
       | ({
@@ -1225,6 +1343,10 @@ export interface CollectionFeedBlock {
      * Z. B. https://…, /pfad/, mailto:… oder tel:…
      */
     url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
     label?: string | null;
   };
   tone?: ('none' | 'cream' | 'mint') | null;
@@ -1297,7 +1419,7 @@ export interface PricingBlock {
             }[]
           | null;
         link?: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -1316,6 +1438,10 @@ export interface PricingBlock {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label?: string | null;
         };
         id?: string | null;
@@ -1361,7 +1487,7 @@ export interface EventCardBlock {
   highlight?: string | null;
   highlightText?: string | null;
   link?: {
-    type?: ('reference' | 'custom') | null;
+    type?: ('reference' | 'custom' | 'file') | null;
     newTab?: boolean | null;
     reference?:
       | ({
@@ -1380,6 +1506,10 @@ export interface EventCardBlock {
      * Z. B. https://…, /pfad/, mailto:… oder tel:…
      */
     url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
     label?: string | null;
   };
   image?: (number | null) | Media;
@@ -1906,6 +2036,7 @@ export interface PagesSelect<T extends boolean = true> {
         accordion?: T | AccordionBlockSelect<T>;
         featureGrid?: T | FeatureGridBlockSelect<T>;
         linkList?: T | LinkListBlockSelect<T>;
+        resourceList?: T | ResourceListBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         collectionFeed?: T | CollectionFeedBlockSelect<T>;
         callToAction?: T | CallToActionBlockSelect<T>;
@@ -1976,6 +2107,7 @@ export interface StatementBlockSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+        file?: T;
         label?: T;
       };
   anchor?: T;
@@ -2005,6 +2137,7 @@ export interface TextBlockSelect<T extends boolean = true> {
                     newTab?: T;
                     reference?: T;
                     url?: T;
+                    file?: T;
                     label?: T;
                   };
               id?: T;
@@ -2021,6 +2154,7 @@ export interface TextBlockSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -2057,6 +2191,7 @@ export interface MediaTextBlockSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -2090,6 +2225,7 @@ export interface AccordionBlockSelect<T extends boolean = true> {
                     newTab?: T;
                     reference?: T;
                     url?: T;
+                    file?: T;
                     label?: T;
                   };
               id?: T;
@@ -2117,6 +2253,7 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
     | {
         title?: T;
         badge?: T;
+        image?: T;
         text?: T;
         enableLink?: T;
         link?:
@@ -2126,6 +2263,7 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -2153,7 +2291,38 @@ export interface LinkListBlockSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
+            };
+        id?: T;
+      };
+  tone?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ResourceListBlock_select".
+ */
+export interface ResourceListBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        meta?: T;
+        description?: T;
+        image?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              file?: T;
             };
         id?: T;
       };
@@ -2176,6 +2345,7 @@ export interface GalleryBlockSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+        file?: T;
         label?: T;
       };
   images?:
@@ -2213,6 +2383,7 @@ export interface CollectionFeedBlockSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+        file?: T;
         label?: T;
       };
   tone?: T;
@@ -2239,6 +2410,7 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -2281,6 +2453,7 @@ export interface PricingBlockSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -2307,6 +2480,7 @@ export interface EventCardBlockSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+        file?: T;
         label?: T;
       };
   image?: T;
@@ -2376,6 +2550,7 @@ export interface ProjectRevealBlockSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+        file?: T;
         label?: T;
       };
   imageOne?: T;
@@ -2395,8 +2570,16 @@ export interface ProjectRevealBlockSelect<T extends boolean = true> {
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
   heroImage?: T;
+  headerImage?: T;
   excerpt?: T;
   content?: T;
+  layout?:
+    | T
+    | {
+        gallery?: T | GalleryBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        text?: T | TextBlockSelect<T>;
+      };
   meta?:
     | T
     | {
@@ -2868,7 +3051,7 @@ export interface Header {
   mainNav?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -2887,6 +3070,10 @@ export interface Header {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -2898,7 +3085,7 @@ export interface Header {
   menuNav?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -2917,6 +3104,10 @@ export interface Header {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -2926,7 +3117,7 @@ export interface Header {
    * Z. B. „Projekt starten“, erscheint unten im aufklappbaren Menü.
    */
   cta?: {
-    type?: ('reference' | 'custom') | null;
+    type?: ('reference' | 'custom' | 'file') | null;
     newTab?: boolean | null;
     reference?:
       | ({
@@ -2945,6 +3136,10 @@ export interface Header {
      * Z. B. https://…, /pfad/, mailto:… oder tel:…
      */
     url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
     label?: string | null;
   };
   updatedAt?: string | null;
@@ -2959,7 +3154,7 @@ export interface Footer {
   socialLinks?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -2978,6 +3173,10 @@ export interface Footer {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -2990,7 +3189,7 @@ export interface Footer {
   footerNav?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -3009,6 +3208,10 @@ export interface Footer {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -3017,7 +3220,7 @@ export interface Footer {
   legalLinks?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
           reference?:
             | ({
@@ -3036,6 +3239,10 @@ export interface Footer {
            * Z. B. https://…, /pfad/, mailto:… oder tel:…
            */
           url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
           label: string;
         };
         id?: string | null;
@@ -3077,7 +3284,7 @@ export interface Setting {
       [k: string]: unknown;
     } | null;
     link?: {
-      type?: ('reference' | 'custom') | null;
+      type?: ('reference' | 'custom' | 'file') | null;
       newTab?: boolean | null;
       reference?:
         | ({
@@ -3096,11 +3303,15 @@ export interface Setting {
        * Z. B. https://…, /pfad/, mailto:… oder tel:…
        */
       url?: string | null;
+      /**
+       * Z. B. ein PDF zum Herunterladen.
+       */
+      file?: (number | null) | Media;
       label?: string | null;
     };
   };
   projectBadgeLink?: {
-    type?: ('reference' | 'custom') | null;
+    type?: ('reference' | 'custom' | 'file') | null;
     newTab?: boolean | null;
     reference?:
       | ({
@@ -3119,6 +3330,10 @@ export interface Setting {
      * Z. B. https://…, /pfad/, mailto:… oder tel:…
      */
     url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -3138,6 +3353,7 @@ export interface HeaderSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -3152,6 +3368,7 @@ export interface HeaderSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -3163,6 +3380,7 @@ export interface HeaderSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+        file?: T;
         label?: T;
       };
   updatedAt?: T;
@@ -3184,6 +3402,7 @@ export interface FooterSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -3199,6 +3418,7 @@ export interface FooterSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -3213,6 +3433,7 @@ export interface FooterSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
         id?: T;
@@ -3244,6 +3465,7 @@ export interface SettingsSelect<T extends boolean = true> {
               newTab?: T;
               reference?: T;
               url?: T;
+              file?: T;
               label?: T;
             };
       };
@@ -3254,6 +3476,7 @@ export interface SettingsSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+        file?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -3297,6 +3520,42 @@ export interface TaskSchedulePublish {
     } | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkButtonBlock".
+ */
+export interface LinkButtonBlock {
+  appearance: 'arrow' | 'button';
+  link: {
+    type?: ('reference' | 'custom' | 'file') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null);
+    /**
+     * Z. B. https://…, /pfad/, mailto:… oder tel:…
+     */
+    url?: string | null;
+    /**
+     * Z. B. ein PDF zum Herunterladen.
+     */
+    file?: (number | null) | Media;
+    label: string;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'linkButton';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

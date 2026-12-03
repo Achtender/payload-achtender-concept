@@ -1,6 +1,7 @@
 import type { TextFieldSingleValidation } from 'payload'
 import {
   BlockquoteFeature,
+  BlocksFeature,
   BoldFeature,
   FixedToolbarFeature,
   HeadingFeature,
@@ -16,6 +17,8 @@ import {
   lexicalEditor,
   type LinkFields,
 } from '@payloadcms/richtext-lexical'
+
+import { LinkButton } from '@/blocks/LinkButton/config'
 
 import { linkableCollections } from './link'
 
@@ -85,7 +88,10 @@ export const headlineLexical = lexicalEditor({
   features: [ParagraphFeature(), BoldFeature(), ItalicFeature(), InlineToolbarFeature()],
 })
 
-/** Long-form articles: everything from the default editor plus images and dividers. */
+/**
+ * Long-form articles: everything from the default editor plus images, dividers and
+ * blocks between paragraphs (currently a link button; add more blocks here).
+ */
 export const articleLexical = lexicalEditor({
   features: [
     ParagraphFeature(),
@@ -98,6 +104,7 @@ export const articleLexical = lexicalEditor({
     BlockquoteFeature(),
     HorizontalRuleFeature(),
     UploadFeature({ collections: { media: { fields: [] } } }),
+    BlocksFeature({ blocks: [LinkButton] }),
     linkFeature(),
     FixedToolbarFeature(),
     InlineToolbarFeature(),

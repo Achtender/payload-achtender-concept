@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import React, { useState } from 'react'
 
 import { CMSLink } from '@/components/Link'
-import type { LinkData } from '@/utilities/resolveLink'
+import { resolveHref, type LinkData } from '@/utilities/resolveLink'
 import { cn } from '@/utilities/ui'
 
 type NavRow = { id?: string | null; link?: LinkData | null }
@@ -18,6 +18,25 @@ type Props = {
 
 const roundButton =
   'inline-flex size-11 items-center justify-center rounded-full border border-black bg-white/0 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
+
+const navLinkClass = (active: boolean) =>
+  cn(
+    'flex h-8 items-center hover:text-primary',
+    active && 'underline decoration-2 underline-offset-4',
+  )
+
+/** Path without the trailing slash, so `/referenzen/` and `/referenzen` match. */
+const normalizePath = (value: string) => value.replace(/\/+$/, '') || '/'
+
+/** A link is current when it points at the current page or one of its children. */
+const isCurrentHref = (href: string | null, pathname: string) => {
+  if (!href || href.startsWith('http') || href.startsWith('#')) return false
+
+  const target = normalizePath(href.split('#')[0])
+  const current = normalizePath(pathname)
+
+  return target === '/' ? current === '/' : current === target || current.startsWith(`${target}/`)
+}
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -55,13 +74,23 @@ export function SiteNavigation({ mainNav, menuNav, cta }: Props) {
     <nav aria-label="Hauptnavigation" className="flex flex-row items-center gap-6">
       {mainNav?.length ? (
         <ul className="hidden flex-row gap-6 lg:flex">
-          {mainNav.map((row, index) =>
-            row.link ? (
+          {mainNav.map((row, index) => {
+            if (!row.link) return null
+
+            const href = resolveHref(row.link)
+            const active = isCurrentHref(href, pathname)
+
+            return (
               <li key={row.id ?? index} className="wp-link-button">
-                <CMSLink {...row.link} appearance="plain" className="hover:text-primary" />
+                <CMSLink
+                  {...row.link}
+                  appearance="plain"
+                  ariaCurrent={active ? 'page' : undefined}
+                  className={navLinkClass(active)}
+                />
               </li>
-            ) : null,
-          )}
+            )
+          })}
         </ul>
       ) : null}
 
@@ -79,51 +108,68 @@ export function SiteNavigation({ mainNav, menuNav, cta }: Props) {
           >
             <div className="wp-row items-end pt-[10px]">
               <div className="pointer-events-auto -mr-2 w-60 max-w-[calc(100vw-20px)] bg-white pr-2 pt-2 rounded-xl shadow-sm">
-                <Dialog.Title className="sr-only">Menü</Dialog.Title>
-                <div className="flex flex-row justify-end">
+                <div className="flex flex-row items-center justify-between gap-4 pl-8 pr-2 pt-2">
+                  <Dialog.Title>
+                    <span className="sr-only">Menü</span>
+                  </Dialog.Title>
                   <Dialog.Close className={roundButton}>
                     <MenuIcon open={open} />
                     <span className="sr-only">Menü schließen</span>
                   </Dialog.Close>
                 </div>
 
-                <div className="animate-nav-fade-in-up flex w-full flex-col gap-6 pb-6 pl-8">
+                <nav
+                  aria-label="Menü"
+                  className="animate-nav-fade-in-up flex w-full flex-col gap-6 pb-6 pl-8"
+                >
                   {mainNav?.length ? (
                     <ul className="flex flex-col gap-1 lg:hidden">
-                      {mainNav.map((row, index) =>
-                        row.link ? (
-                          <li key={row.id ?? index} className="wp-nav-item min-h-8">
+                      {mainNav.map((row, index) => {
+                        if (!row.link) return null
+
+                        const href = resolveHref(row.link)
+                        const active = isCurrentHref(href, pathname)
+
+                        return (
+                          <li key={row.id ?? index} className="wp-nav-item">
                             <CMSLink
                               {...row.link}
                               appearance="plain"
-                              className="hover:text-primary"
+                              ariaCurrent={active ? 'page' : undefined}
+                              className={navLinkClass(active)}
                               onClick={close}
                             />
                           </li>
-                        ) : null,
-                      )}
+                        )
+                      })}
                     </ul>
                   ) : null}
 
                   {menuNav?.length ? (
                     <ul className="flex flex-col gap-0">
-                      {menuNav.map((row, index) =>
-                        row.link ? (
-                          <li key={row.id ?? index} className="wp-nav-item min-h-8">
+                      {menuNav.map((row, index) => {
+                        if (!row.link) return null
+
+                        const href = resolveHref(row.link)
+                        const active = isCurrentHref(href, pathname)
+
+                        return (
+                          <li key={row.id ?? index} className="wp-nav-item">
                             <CMSLink
                               {...row.link}
                               appearance="plain"
-                              className="hover:text-primary"
+                              ariaCurrent={active ? 'page' : undefined}
+                              className={navLinkClass(active)}
                               onClick={close}
                             />
                           </li>
-                        ) : null,
-                      )}
+                        )
+                      })}
                     </ul>
                   ) : null}
 
                   {cta ? <CMSLink {...cta} onClick={close} /> : null}
-                </div>
+                </nav>
               </div>
             </div>
           </Dialog.Content>

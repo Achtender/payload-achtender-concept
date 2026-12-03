@@ -15,6 +15,7 @@ import { Pricing } from './Pricing/config'
 import { ProjectIntro } from './ProjectIntro/config'
 import { ProjectReveal } from './ProjectReveal/config'
 import { Prose } from './Prose/config'
+import { ResourceList } from './ResourceList/config'
 import { Statement } from './Statement/config'
 import { Text } from './Text/config'
 
@@ -28,6 +29,7 @@ export const pageBlocks: Block[] = [
   Accordion,
   FeatureGrid,
   LinkList,
+  ResourceList,
   Gallery,
   CollectionFeed,
   CallToAction,
@@ -38,6 +40,13 @@ export const pageBlocks: Block[] = [
   ProjectIntro,
   ProjectReveal,
 ]
+
+/**
+ * Optional sections below the text of a post (`layout` field of posts), e.g. a gallery,
+ * an FAQ or a download (Text block with a file link). Add future post blocks here and to
+ * `RenderBlocks`. The project CTA is not offered: every post already ends with it.
+ */
+export const postBlocks: Block[] = [Gallery, Accordion, Text]
 
 /** Blocks available in the `layout` field of projects (the header is generated from the project). */
 export const projectBlocks: Block[] = [

@@ -1,6 +1,6 @@
 import React from 'react'
 
-import type { Page, Project } from '@/payload-types'
+import type { Page, Post, Project } from '@/payload-types'
 import type { BreadcrumbItem } from '@/components/Breadcrumbs'
 
 import { AccordionBlock } from './Accordion/Component'
@@ -18,12 +18,15 @@ import { PricingBlock } from './Pricing/Component'
 import { ProjectIntroBlock } from './ProjectIntro/Component'
 import { ProjectRevealBlock } from './ProjectReveal/Component'
 import { ProseBlock } from './Prose/Component'
+import { ResourceListBlock } from './ResourceList/Component'
 import { StatementBlock } from './Statement/Component'
 import { TextBlock } from './Text/Component'
 import type { BlockContext } from './ui'
 
 export type LayoutBlock =
-  NonNullable<Page['layout']>[number] | NonNullable<Project['layout']>[number]
+  | NonNullable<Page['layout']>[number]
+  | NonNullable<Project['layout']>[number]
+  | NonNullable<Post['layout']>[number]
 
 type BlockOfType<T extends LayoutBlock['blockType']> = Extract<LayoutBlock, { blockType: T }>
 
@@ -48,6 +51,7 @@ const blockComponents = {
   projectIntro: ProjectIntroBlock,
   projectReveal: ProjectRevealBlock,
   prose: ProseBlock,
+  resourceList: ResourceListBlock,
   statement: StatementBlock,
   text: TextBlock,
 } satisfies BlockRegistry

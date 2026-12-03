@@ -16,17 +16,18 @@
   --breakpoint-lg: 68.75rem;
   --breakpoint-xl: 87.5rem;
 
-  /* Body text uses a line height of 1.3 and medium weight, as on achtender.com. */
-  --text-sm--line-height: 1.3;
-  --text-base--line-height: 1.3;
-  --text-lg--line-height: 1.3;
-  --text-xl--line-height: 1.3;
+  --text-sm--line-height: 1.4;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.222;
+  --text-lg--line-height: 1.4;
+  --text-xl--line-height: 1.4;
 }
 
 :root {
   /* The site is monochrome: links and hovers stay dark, only arrows move. */
   --background: #ffffff;
   --foreground: #1d1d1b;
+  /* --foreground: #030303; */
   --card: #ffffff;
   --card-foreground: #1d1d1b;
   --popover: #ffffff;
@@ -42,8 +43,8 @@
   --destructive: #c1121f;
   --destructive-foreground: #fafafa;
   --border: #ededed;
-  --input: #e6e6e6;
-  --ring: #737373;
+  --input: #464646;
+  --ring: #1d1d1b;
 
   /* Section tones */
   --tone-cream: #fffcf6;
@@ -101,6 +102,13 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /* A single, high-contrast focus indicator for every interactive element.
+     Components may still opt into a custom ring with `focus-visible:outline-none`. */
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
   }
 
   html,
@@ -268,6 +276,28 @@
     }
   }
 
+  .wp-post-text-columns {
+    @apply grid gap-6 md:grid-cols-12;
+
+    @variant md {
+      & > * {
+        @apply col-span-10;
+      }
+    }
+
+    @variant lg {
+      & > * {
+        @apply col-span-6;
+      }
+    }
+
+    @variant xl {
+      & > * {
+        @apply col-span-5;
+      }
+    }
+  }
+
   .wp-nav-item {
     @apply text-xl leading-[1.2] text-foreground font-bold flex-none flex flex-row items-center;
   }
@@ -370,5 +400,18 @@
 
   .animate-nav-fade-in-up {
     animation: nav-fade-in-up 140ms ease-out 200ms both;
+  }
+}
+
+/* Respect the operating system setting. Movement is decorative on this site,
+   so removing it does not hide any content or functionality. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

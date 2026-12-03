@@ -1,6 +1,7 @@
 import type {
   DefaultNodeTypes,
   DefaultTypedEditorState,
+  SerializedBlockNode,
   SerializedLinkNode,
   SerializedUploadNode,
 } from '@payloadcms/richtext-lexical'
@@ -11,8 +12,9 @@ import {
 } from '@payloadcms/richtext-lexical/react'
 import React from 'react'
 
+import { LinkButtonBlock } from '@/blocks/LinkButton/Component'
 import { Media } from '@/components/Media'
-import type { Media as MediaDoc } from '@/payload-types'
+import type { LinkButtonBlock as LinkButtonBlockData, Media as MediaDoc } from '@/payload-types'
 import { toHref } from '@/utilities/paths'
 import { cn } from '@/utilities/ui'
 
@@ -24,9 +26,17 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   return '/'
 }
 
-const jsxConverters: JSXConvertersFunction<DefaultNodeTypes> = ({ defaultConverters }) => ({
+/** Blocks that editors can place between paragraphs (see `articleLexical`). */
+type InlineBlockNode = SerializedBlockNode<LinkButtonBlockData>
+
+const jsxConverters: JSXConvertersFunction<DefaultNodeTypes | InlineBlockNode> = ({
+  defaultConverters,
+}) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  blocks: {
+    linkButton: ({ node }: { node: InlineBlockNode }) => <LinkButtonBlock {...node.fields} />,
+  },
   upload: ({ node }: { node: SerializedUploadNode }) => {
     const media = node.value as MediaDoc | number
     if (!media || typeof media !== 'object') return null

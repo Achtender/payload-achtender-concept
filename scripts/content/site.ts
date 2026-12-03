@@ -192,7 +192,7 @@ export const header = async (ctx: ContentContext) => ({
   mainNav: await ctx.links(
     ['/werbeagentur', 'Werbeagentur'],
     ['/digitale-loesungen', 'Digitale Lösungen'],
-    ['/strategie-beratung', 'Beratung & Konzeption'],
+    ['/strategie-beratung', 'Strategie & Beratung'],
     ['/linsen-mit-spatzle', 'Linsen mit Spätzle'],
   ),
   menuNav: await ctx.links(
@@ -203,7 +203,7 @@ export const header = async (ctx: ContentContext) => ({
     ['/jobs', 'Jobs'],
     ['/kontakt', 'Kontakt'],
   ),
-  cta: await ctx.link('/projekt-starten', 'Projekt starten'),
+  cta: await ctx.link('/projekt-starten', 'Erstgespräch vereinbaren'),
 })
 
 export const footer = async (ctx: ContentContext) => ({

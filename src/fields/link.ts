@@ -47,6 +47,7 @@ export const link = ({
             options: [
               { label: 'Interne Seite', value: 'reference' },
               { label: 'Eigene URL', value: 'custom' },
+              { label: 'Datei', value: 'file' },
             ],
           },
           {
@@ -83,6 +84,18 @@ export const link = ({
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
         description: 'Z. B. https://…, /pfad/, mailto:… oder tel:…',
+        width: disableLabel ? undefined : '50%',
+      },
+    },
+    {
+      name: 'file',
+      type: 'upload',
+      label: 'Datei',
+      relationTo: 'media',
+      required,
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'file',
+        description: 'Z. B. ein PDF zum Herunterladen.',
         width: disableLabel ? undefined : '50%',
       },
     },
