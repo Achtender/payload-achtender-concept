@@ -14,8 +14,8 @@ import { MediaText } from './MediaText/config'
 import { Pricing } from './Pricing/config'
 import { ProjectIntro } from './ProjectIntro/config'
 import { ProjectReveal } from './ProjectReveal/config'
+import { ShowcaseCards } from './ShowcaseCards/config'
 import { Prose } from './Prose/config'
-import { ResourceList } from './ResourceList/config'
 import { Statement } from './Statement/config'
 import { Text } from './Text/config'
 
@@ -28,8 +28,8 @@ export const pageBlocks: Block[] = [
   MediaText,
   Accordion,
   FeatureGrid,
+  ShowcaseCards,
   LinkList,
-  ResourceList,
   Gallery,
   CollectionFeed,
   CallToAction,

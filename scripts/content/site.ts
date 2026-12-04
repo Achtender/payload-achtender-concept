@@ -161,28 +161,27 @@ export const forms = async (ctx: ContentContext) => [
       ctx,
       'Vielen Dank! Bitte bestätigen Sie Ihre Anmeldung über den Link in der E-Mail, die wir Ihnen gerade geschickt haben.',
     ),
+    // Consent and the privacy notice are part of the confirmation email (double opt-in).
     fields: [
-      {
-        blockType: 'email',
-        name: 'email',
-        label: 'Newsletteranmeldung',
-        required: true,
-        width: 100,
-      },
-      {
-        blockType: 'checkbox',
-        name: 'einwilligung',
-        label:
-          'Ja, ich möchte den E-Mail-Newsletter erhalten. Die Abmeldung ist jederzeit über den Abmeldelink am Ende jedes Newsletters möglich.',
-        required: true,
-        width: 100,
-      },
       {
         blockType: 'message',
         message: await ctx.rt(
-          '<p>Weitere Informationen finden Sie in unserer <a href="/datenschutz/">Datenschutzerklärung</a>.</p>',
+          '<p>Neuigkeiten aus der Agentur, Einblicke in aktuelle Projekte und die nächsten Termine für Linsen mit Spätzle – direkt in Ihr Postfach.</p>',
           'simple',
         ),
+      },
+      {
+        blockType: 'email',
+        name: 'email',
+        label: 'E-Mail-Adresse',
+        required: true,
+        width: 100,
+      },
+      {
+        blockType: 'checkboxGroup',
+        name: 'themen',
+        label: 'Themen',
+        options: [{ label: 'Agentur-News' }, { label: 'Linsen mit Spätzle' }],
       },
     ],
   },

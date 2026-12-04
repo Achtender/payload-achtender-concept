@@ -67,6 +67,17 @@ export const Text: Block = {
       maxRows: 6,
       overrides: { admin: { description: 'Links unterhalb aller Spalten.' } },
     }),
+    {
+      name: 'images',
+      type: 'upload',
+      label: 'Bilder',
+      relationTo: 'media',
+      hasMany: true,
+      admin: {
+        description:
+          'Optional: eine Zeile mit Bildern unter dem Text, bündig mit der Textspalte. Ein Bild füllt die Breite, zwei stehen nebeneinander, ab drei in einem Raster. Die Reihenfolge lässt sich per Ziehen ändern.',
+      },
+    },
     toneField(),
   ]),
 }

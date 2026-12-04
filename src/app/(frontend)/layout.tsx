@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <SiteFooter />
-        <AdminBar preview={isEnabled} />
+        {/* <AdminBar preview={isEnabled} /> */}
       </body>
     </html>
   )

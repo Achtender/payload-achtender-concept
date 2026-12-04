@@ -17,7 +17,9 @@ type Props = {
 }
 
 const roundButton =
-  'inline-flex size-11 items-center justify-center rounded-full border border-black bg-white/0 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
+  'inline-flex size-11 items-center justify-center rounded-full border border-transparent bg-white/0 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
+// const roundButton =
+//   'inline-flex size-11 items-center justify-center rounded-full border border-black bg-white/0 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
 
 const navLinkClass = (active: boolean) =>
   cn(
@@ -106,7 +108,7 @@ export function SiteNavigation({ mainNav, menuNav, cta }: Props) {
             aria-describedby={undefined}
             className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center outline-none"
           >
-            <div className="wp-row items-end pt-[10px]">
+            <div className="wp-row items-end pt-[3px]">
               <div className="pointer-events-auto -mr-2 w-60 max-w-[calc(100vw-20px)] bg-white pr-2 pt-2 rounded-xl shadow-sm">
                 <div className="flex flex-row items-center justify-between gap-4 pl-8 pr-2 pt-2">
                   <Dialog.Title>

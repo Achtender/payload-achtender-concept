@@ -18,7 +18,7 @@ import { PricingBlock } from './Pricing/Component'
 import { ProjectIntroBlock } from './ProjectIntro/Component'
 import { ProjectRevealBlock } from './ProjectReveal/Component'
 import { ProseBlock } from './Prose/Component'
-import { ResourceListBlock } from './ResourceList/Component'
+import { ShowcaseCardsBlock } from './ShowcaseCards/Component'
 import { StatementBlock } from './Statement/Component'
 import { TextBlock } from './Text/Component'
 import type { BlockContext } from './ui'
@@ -51,7 +51,7 @@ const blockComponents = {
   projectIntro: ProjectIntroBlock,
   projectReveal: ProjectRevealBlock,
   prose: ProseBlock,
-  resourceList: ResourceListBlock,
+  showcaseCards: ShowcaseCardsBlock,
   statement: StatementBlock,
   text: TextBlock,
 } satisfies BlockRegistry

@@ -68,12 +68,14 @@
 
   /* Typography: text and headings use separate fonts so either can change on
      its own. Swap the font here and the loader in layout.tsx. */
-  --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
-  /* --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif; */
+  /* --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif; */
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
   /* Weights for the text font: regular copy and emphasis (links, nav, buttons). */
-  --weight-body: 400;
-  --weight-strong: 500;
+  /* --weight-body: 400;
+  --weight-strong: 500; */
+  --weight-body: 500;
+  --weight-strong: 600;
   --radius: 0.5rem;
   --tracking-normal: 0em;
 }
@@ -233,9 +235,10 @@
   }
 
   .wp-main,
+  .wp-main > article,
   .wp-footer,
   .wp-header {
-    @apply w-full flex flex-col;
+    @apply w-full flex flex-col gap-20;
   }
 
   .wp-header {
@@ -281,7 +284,7 @@
 
   /* Sections are 80px apart (40px padding each), the content gap is 24px. */
   .wp-section {
-    @apply py-10 w-full flex flex-col items-center gap-10;
+    @apply w-full flex flex-col items-center gap-10;
   }
 
   /* Content width follows achtender.com: the container is tied to the

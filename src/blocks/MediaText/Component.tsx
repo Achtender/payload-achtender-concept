@@ -23,7 +23,10 @@ export function MediaTextBlock({
             {heading ? <h2 className="page-h2-balance">{heading}</h2> : null}
             <div className="flex flex-col gap-4">
               <RichText data={content} />
-              <CMSLinkList links={links} className="flex flex-col items-start gap-3" />
+              <CMSLinkList
+                links={links}
+                className="flex flex-row flex-wrap items-start gap-3 gap-x-6"
+              />
             </div>
           </div>
           <div>

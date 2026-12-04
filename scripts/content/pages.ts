@@ -30,25 +30,49 @@ async function hero(ctx: ContentContext, title: string | string[], options: Hero
   }
 }
 
-type Item = { title: string; html?: string; meta?: string; links?: Array<[string, string]> }
+/**
+ * An accordion entry: text that opens (`html`), or a link to a resource (`target`: a path
+ * of the new site or an external URL; the title is the link text).
+ */
+type Item = {
+  title: string
+  html?: string
+  meta?: string
+  links?: Array<[string, string]>
+  target?: string
+  description?: string
+}
 
 async function accordion(
   ctx: ContentContext,
   heading: string,
   items: Item[],
-  options: { structuredData?: boolean } = {},
+  options: { structuredData?: boolean; intro?: string; anchor?: string } = {},
 ): Promise<Block> {
   return {
     blockType: 'accordion',
     heading,
+    intro: options.intro,
+    anchor: options.anchor,
     structuredData: options.structuredData ?? false,
     items: await Promise.all(
-      items.map(async (item) => ({
-        title: item.title,
-        meta: item.meta,
-        content: item.html ? await ctx.rt(item.html) : undefined,
-        links: item.links ? await ctx.links(...item.links) : [],
-      })),
+      items.map(async (item) =>
+        item.target
+          ? {
+              type: 'link',
+              title: item.title,
+              meta: item.meta,
+              description: item.description,
+              link: await ctx.link(item.target),
+            }
+          : {
+              type: 'text',
+              title: item.title,
+              meta: item.meta,
+              content: item.html ? await ctx.rt(item.html) : undefined,
+              links: item.links ? await ctx.links(...item.links) : [],
+            },
+      ),
     ),
   }
 }
@@ -99,32 +123,16 @@ type Resource = {
   target: string
   description?: string
   meta?: string
-  /** Upload URL of the old site. */
-  image?: string
 }
 
+/** Further resources: an accordion that only has link entries. */
 async function resources(
   ctx: ContentContext,
   heading: string,
   items: Resource[],
   options: { intro?: string; anchor?: string } = {},
 ): Promise<Block> {
-  return {
-    blockType: 'resourceList',
-    heading,
-    intro: options.intro,
-    anchor: options.anchor,
-    items: await Promise.all(
-      items.map(async (item) => ({
-        title: item.title,
-        description: item.description,
-        meta: item.meta,
-        image: item.image ? await ctx.img(item.image) : undefined,
-        // The link has no label field: the title is the link text.
-        link: await ctx.link(item.target),
-      })),
-    ),
-  }
+  return accordion(ctx, heading, items, options)
 }
 
 async function text(
@@ -136,12 +144,15 @@ async function text(
     badge?: string
     columns: string[]
     links?: Array<[string, string]>
+    /** Upload URLs of the old site, shown as a row of images below the text. */
+    images?: string[]
     tone?: 'none' | 'cream' | 'mint' | 'yellow' | 'dark'
     anchor?: string
   },
 ): Promise<Block> {
   return {
     blockType: 'text',
+    images: options.images ? await Promise.all(options.images.map((url) => ctx.img(url))) : [],
     layout: options.layout ?? 'sideHeading',
     heading: options.heading,
     label: options.label,
@@ -158,6 +169,40 @@ async function text(
 async function advantage(ctx: ContentContext, paragraph: string) {
   return text(ctx, { heading: 'Ihr Vorteil', columns: [`<p>${paragraph}</p>`] })
 }
+
+/** Contact at the end of a page, before the further reading (the "byline"). */
+const cta = (): Block => ({
+  blockType: 'callToAction',
+  tone: 'light',
+  useDefaults: true,
+  showContact: true,
+})
+
+/** Articles that fit the digital services, used on the overview and the service pages. */
+const DIGITAL_RESOURCES: Resource[] = [
+  {
+    title: 'In KI-Suchen gefunden werden: Wie Ihre Website in ChatGPT & Co. auftaucht',
+    target: '/aktuelles/blog/in-ki-suchen-gefunden-werden-wie-ihre-website-in-chatgpt-co-auftaucht',
+    meta: 'Blogartikel · SEO',
+  },
+  {
+    title: 'Warum SEO und UX zusammengehören',
+    target:
+      '/aktuelles/blog/warum-seo-und-ux-zusammengehoeren-und-wie-sie-damit-ihre-regionale-sichtbarkeit-steigern-koennen',
+    description: 'Und wie Sie damit Ihre regionale Sichtbarkeit steigern können.',
+    meta: 'Blogartikel · SEO',
+  },
+  {
+    title: '5 Schritte zur Verbesserung Ihrer Website-Performance',
+    target: '/aktuelles/blog/5-schritte-zur-verbesserung-ihrer-website-performance',
+    meta: 'Blogartikel · Performance',
+  },
+  {
+    title: 'Barrierefreiheit im Web: Warum Sie jetzt handeln sollten',
+    target: '/aktuelles/blog/barrierefreiheit-im-web-warum-sie-jetzt-handeln-sollten',
+    meta: 'Blogartikel · Barrierefreiheit',
+  },
+]
 
 async function gallery(
   ctx: ContentContext,
@@ -341,81 +386,47 @@ export const pages: PageSpec[] = [
   {
     path: '/digitale-loesungen',
     title: 'Digitale Lösungen',
+    // The contact is the byline of the page, the resources come after it.
+    showProjectCta: false,
     layout: async (ctx) => [
       await hero(ctx, 'Digitale Lösungen mit Substanz', {
         columns: [
           'Wir entwickeln digitale Produkte, die zuverlässig performen. Mit unseren WordPress-Services, Hosting-Lösungen und SEO-Betreuung integriert in reibungslose Prozesse, schaffen wir die Verbindung zwischen überzeugendem Design, technischer Stabilität und nachhaltiger Sichtbarkeit im Netz.',
-          'Dabei verstehen wir uns nicht nur als Dienstleister für Endkunden, sondern auch als zuverlässiger Partner für Agenturen und Freelancer. So können wir gemeinsam Projekte effizient umsetzen, flexibel auf Anforderungen reagieren und digitale Lösungen schaffen, die begeistern und langfristig funktionieren',
+          'Dabei verstehen wir uns nicht nur als Dienstleister für Endkunden, sondern auch als zuverlässiger Partner für Agenturen und Freelancer. So können wir gemeinsam Projekte effizient umsetzen, flexibel auf Anforderungen reagieren und digitale Lösungen schaffen, die begeistern und langfristig funktionieren.',
         ],
       }),
-      await accordion(ctx, 'Unsere Leistungen', [
-        {
-          title: 'Service für WordPress-Webseiten',
-          html: '<p>Wir betreuen WordPress-Websites zuverlässig und umfassend. Von Updates und Plug-ins über Sicherheitschecks bis zur Optimierung der Performance sorgen wir dafür, dass Ihre Website jederzeit stabil, flexibel und funktional bleibt. So können Sie sich auf Ihre Inhalte konzentrieren, während Ihre digitale Präsenz reibungslos läuft.</p>',
-          links: [['/digitale-loesungen/wordpress-service', 'Mehr erfahren']],
-        },
-        {
-          title: 'Hosting & Betreuung',
-          html: '<p>Unser Hosting bietet sichere, schnelle und verlässliche Infrastruktur für Ihre digitalen Produkte. Mit hoher Performance, stabiler Verfügbarkeit und umfassendem Support stellen wir sicher, dass Ihre Website jederzeit erreichbar ist, technische Anforderungen erfüllt und sowohl intern als auch für Kunden zuverlässig funktioniert.</p>',
-          links: [['/digitale-loesungen/wordpress-hosting', 'Zum Hosting-Angebot']],
-        },
-        {
-          title: 'Suchmaschinen-Optimierung (SEO)',
-          html: '<p>Wir machen Ihre Website sichtbar. Durch technische Optimierung, strategische Keyword-Arbeit, hochwertige Inhalte und saubere Struktur verbessern wir Rankings in Suchmaschinen, erhöhen Reichweite und Besucherzahlen und stellen sicher, dass Ihre Zielgruppe genau die Inhalte findet, die sie suchen – nachhaltig und messbar.</p>',
-          links: [['/digitale-loesungen/suchmaschinenoptimierung', 'Mehr erfahren']],
-        },
-        {
-          title: 'Google Ads Kampagnen (SEA)',
-          html: '<p>Wir entwickeln Google Ads Kampagnen, die Ihre Zielgruppe gezielt erreichen und messbaren Erfolg liefern. Von Strategie und Anzeigengestaltung über Budgetplanung bis zur kontinuierlichen Optimierung kombinieren wir Kreativität, Datenanalyse und Monitoring, um Klicks in qualifizierte Leads und echte Kunden umzuwandeln.</p>',
-          links: [['/digitale-loesungen/ads-kampagnen', 'Mehr erfahren']],
-        },
-        {
-          title: 'Webentwicklung für Agenturen und Freelancer',
-          html: '<p>Wir unterstützen Agenturen und Freelancer bei der Entwicklung von Webseiten. Ob komplette Entwicklung, Einbindung von Schnittstellen, maßgeschneiderte Funktionalitäten oder komplexe digitale Anwendungen – wir liefern flexible, skalierbare und technisch stabile Lösungen, die sich nahtlos in bestehende Systeme integrieren.</p>',
-          links: [['/digitale-loesungen/fuer-agenturen-und-freelancer', 'Mehr erfahren']],
-        },
-        {
-          title: 'Digital Signage',
-          html: '<p>Mit unserer Lösung für Digital Signage wird Kommunikation erlebbar. Inhalte lassen sich gezielt dort einsetzen, wo sie Wirkung zeigen – im Eingangsbereich, am Point of Sale, in Besprechungsräumen oder auf Veranstaltungen. Aktuelle Informationen, Angebote oder Markenbotschaften werden so lebendig, flexibel und sofort wahrnehmbar. Durch die zentrale Steuerung bleiben alle Inhalte stets aktuell und können in Echtzeit angepasst werden. Das schafft Effizienz, spart Ressourcen und sorgt für einen modernen, professionellen Auftritt – mit klarer Botschaft und nachhaltiger Wirkung.</p>',
-        },
-        {
-          title: 'Workshops und Mitarbeiterschulung',
-          html: '<p>Wir machen Teams fit für digitale Lösungen. Ob Redakteurschulung, Einweisung in Tools, Bedienung von Websites oder Marketing-Software – unsere individuell angepassten Workshops vermitteln praxisnahes Wissen, stärken die Eigenständigkeit der Mitarbeitenden und sorgen dafür, dass digitale Produkte effektiv genutzt und gepflegt werden.</p>',
-          links: [['/digitale-loesungen/workshops', 'Mehr erfahren']],
-        },
-      ]),
-      // Proposed replacement for the accordion above (kept for comparison): ongoing
-      // services as image cards, project-based offers as text cards, then resources.
+      // Every service is visible with a short text and a direct link; no accordion.
       await features(
         ctx,
-        'Unsere Leistungen',
+        'Betreuung & Sichtbarkeit',
         [
           {
             title: 'Service für WordPress-Webseiten',
             text: 'Updates, Sicherheitschecks und Performance-Optimierung: Wir halten Ihre WordPress-Website stabil, sicher und funktional – egal, ob wir sie gebaut haben oder nicht.',
-            image: `${UPLOADS}/2026/10/ae-showcase-praxisklinik-keweloh.avif`,
             link: ['/digitale-loesungen/wordpress-service', 'Servicepakete ansehen'],
           },
           {
             title: 'Hosting & Betreuung',
-            text: 'Sichere, schnelle und verlässliche Infrastruktur mit hoher Verfügbarkeit und persönlichem Support – für Websites, die jederzeit erreichbar sind.',
-            image: `${UPLOADS}/2026/09/ae-hylab-showcase.avif`,
+            text: 'Sichere, schnelle und verlässliche Infrastruktur aus Schwäbisch Gmünd, mit hoher Verfügbarkeit und persönlichem Support.',
             link: ['/digitale-loesungen/wordpress-hosting', 'Zum Hosting-Angebot'],
           },
           {
             title: 'Suchmaschinen-Optimierung (SEO)',
             text: 'Technische Optimierung, Keyword-Strategie und gute Inhalte: Wir verbessern Rankings und bringen Ihre Zielgruppe nachhaltig und messbar auf Ihre Website.',
-            image: `${UPLOADS}/2026/10/ae-showcase-walter-solar.avif`,
             link: ['/digitale-loesungen/suchmaschinenoptimierung', 'SEO-Leistungen ansehen'],
+          },
+          {
+            title: 'KI-Sichtbarkeit (GEO)',
+            text: 'Werden Sie genannt, wenn Kunden ChatGPT, Gemini oder Perplexity nach einem Anbieter fragen? Wir prüfen Ihre Sichtbarkeit in KI-Antworten und verbessern sie.',
+            link: ['/digitale-loesungen/ki-sichtbarkeit-geo', 'KI-Sichtbarkeit prüfen'],
           },
           {
             title: 'Google Ads Kampagnen (SEA)',
             text: 'Von der Strategie über Anzeigen und Budget bis zum Monitoring: Kampagnen, die Klicks in qualifizierte Leads und echte Kunden verwandeln.',
-            image: `${UPLOADS}/2026/10/ae-showcase-ok-go.avif`,
             link: ['/digitale-loesungen/ads-kampagnen', 'Google Ads ansehen'],
           },
         ],
-        { style: 'imageCards', columns: '2', anchor: 'leistungen' },
+        { style: 'cards', columns: '3', anchor: 'leistungen' },
       ),
       await features(
         ctx,
@@ -427,59 +438,138 @@ export const pages: PageSpec[] = [
             link: ['/digitale-loesungen/fuer-agenturen-und-freelancer', 'Zusammenarbeit ansehen'],
           },
           {
-            title: 'Digital Signage',
-            text: 'Inhalte dort zeigen, wo sie wirken – im Eingangsbereich, am Point of Sale oder auf Veranstaltungen. Zentral gesteuert und in Echtzeit aktualisierbar.',
-            link: ['/projekt-starten', 'Digital Signage anfragen'],
-          },
-          {
             title: 'Workshops und Mitarbeiterschulung',
             text: 'Redakteurschulungen, Tool-Einweisungen und Marketing-Software: praxisnahe Workshops, die Ihr Team eigenständig machen.',
             link: ['/digitale-loesungen/workshops', 'Workshops ansehen'],
           },
+          {
+            title: 'Digital Signage',
+            badge: 'Auf Anfrage',
+            text: 'Inhalte dort zeigen, wo sie wirken – im Eingangsbereich, am Point of Sale oder auf Veranstaltungen. Zentral gesteuert und in Echtzeit aktualisierbar.',
+            link: ['/projekt-starten', 'Digital Signage anfragen'],
+          },
         ],
         { style: 'cards', columns: '3' },
       ),
-      await resources(
+      cta(),
+      await resources(ctx, 'Wissen zum Nachlesen', DIGITAL_RESOURCES, {
+        intro:
+          'Leitfäden und Hintergründe zu Sichtbarkeit, Performance und Barrierefreiheit – zum Einlesen vor dem ersten Gespräch.',
+      }),
+    ],
+  },
+
+  // Template for the service pages below /digitale-loesungen/, filled with the SEO
+  // content as an example. Not indexed.
+  //   Article:  hero, services, content, how we work, (offer), FAQ
+  //   Byline:   contact (CTA)
+  //   After:    further reading
+  {
+    path: '/digitale-loesungen/vorlage-leistungsseite',
+    title: 'Vorlage: Leistungsseite',
+    meta: { noindex: true },
+    showProjectCta: false,
+    layout: async (ctx) => [
+      await hero(ctx, 'Suchmaschinen-Optimierung (SEO)', {
+        columns: [
+          'In der heutigen digitalen Welt ist es entscheidend, dass Ihre Website bei Suchmaschinen gut platziert ist, um von potenziellen Kunden gefunden zu werden. Mit unseren maßgeschneiderten Strategien sorgen wir dafür, dass Ihre Website in den Suchergebnissen nach oben steigt und Ihre Zielgruppe erreicht.',
+          'Als Experten für SEO in und um Schwäbisch Gmünd unterstützen wir kleine und mittlere Unternehmen dabei, ihre Online-Sichtbarkeit zu maximieren und nachhaltigen Erfolg zu erzielen.',
+        ],
+      }),
+      await features(ctx, 'Unsere SEO-Leistungen', [
+        {
+          title: 'Individuelle Strategien',
+          text: 'Jede Website ist anders. Wir entwickeln maßgeschneiderte SEO-Konzepte, die zu Ihren Zielen passen – lokal, regional oder überregional.',
+        },
+        {
+          title: 'Technische Optimierung',
+          text: 'Wir verbessern Ladezeiten, Struktur und Nutzererlebnis. Das sorgt für bessere Bewertungen bei Google und mehr Zufriedenheit bei Besuchern.',
+        },
+        {
+          title: 'Content mit Mehrwert',
+          text: 'Wir erstellen suchmaschinenrelevante Inhalte, die informieren, begeistern und Vertrauen schaffen.',
+        },
+      ]),
+      // Room for the longer text of a service: one Text block per topic.
+      await text(ctx, {
+        heading: 'Gefunden werden, wo Ihre Kunden suchen',
+        columns: [
+          '<p>Die meisten Kaufentscheidungen beginnen mit einer Suche. Wer dort nicht auftaucht, wird nicht verglichen – egal, wie gut das Angebot ist. Suchmaschinen-Optimierung sorgt dafür, dass Ihre Website bei den Begriffen erscheint, mit denen Ihre Kunden tatsächlich suchen.</p><p>Gute SEO ist dabei kein einmaliges Projekt, sondern Pflege: Technik, Inhalte und Verweise entwickeln sich weiter, Wettbewerber ebenso. Deshalb verbinden wir eine gründliche Analyse am Anfang mit regelmäßiger Betreuung danach.</p>',
+        ],
+        // Optional row of images below the text, aligned with the text column.
+        images: [`${UPLOADS}/2026/09/AE-Agentur-01.avif`, `${UPLOADS}/2026/09/AE-Agentur-02.avif`],
+      }),
+      await text(ctx, {
+        heading: 'SEO und KI-Suche',
+        columns: [
+          '<p>Immer mehr Menschen fragen KI-Assistenten wie ChatGPT nach Anbietern. Eine gute Platzierung bei Google heißt nicht automatisch, dass Sie dort genannt werden. Wir betrachten beides zusammen – mehr dazu auf unserer Seite zur <a href="/digitale-loesungen/ki-sichtbarkeit-geo/">KI-Sichtbarkeit (GEO)</a>.</p>',
+        ],
+      }),
+      // Aspects of the work, not a sequence: a grid of equal tiles, no numbers.
+      await features(
         ctx,
-        'Wissen zum Nachlesen',
+        'Worauf es uns ankommt',
         [
           {
-            title: 'In KI-Suchen gefunden werden: Wie Ihre Website in ChatGPT & Co. auftaucht',
-            target:
-              '/aktuelles/blog/in-ki-suchen-gefunden-werden-wie-ihre-website-in-chatgpt-co-auftaucht',
-            meta: 'Blogartikel · SEO',
+            title: 'Strategische Analyse',
+            text: 'Wir prüfen Ihre Website, Ihre Platzierungen und Ihr Wettbewerbsumfeld – technisch, inhaltlich und aus Sicht der Nutzer. Daraus entsteht eine klare Strategie für Ihre Ziele.',
           },
           {
-            title: 'Warum SEO und UX zusammengehören',
-            target:
-              '/aktuelles/blog/warum-seo-und-ux-zusammengehoeren-und-wie-sie-damit-ihre-regionale-sichtbarkeit-steigern-koennen',
-            description: 'Und wie Sie damit Ihre regionale Sichtbarkeit steigern können.',
-            meta: 'Blogartikel · SEO',
+            title: 'Keyword-Recherche',
+            text: 'Wir finden die Suchbegriffe, die Ihre Zielgruppe tatsächlich verwendet und die für Ihr Unternehmen wichtig sind, und verankern sie gezielt auf Ihrer Website.',
           },
           {
-            title: '5 Schritte zur Verbesserung Ihrer Website-Performance',
-            target: '/aktuelles/blog/5-schritte-zur-verbesserung-ihrer-website-performance',
-            meta: 'Blogartikel · Performance',
+            title: 'On-Page-Optimierung',
+            text: 'Meta-Angaben, Überschriften, interne Links und Bilder: Wir sorgen dafür, dass Ihre Seiten technisch sauber sind und Inhalte für Suchmaschinen optimal aufbereitet.',
           },
           {
-            title: 'Barrierefreiheit im Web: Warum Sie jetzt handeln sollten',
-            target: '/aktuelles/blog/barrierefreiheit-im-web-warum-sie-jetzt-handeln-sollten',
-            meta: 'Blogartikel · Barrierefreiheit',
+            title: 'Off-Page-Optimierung',
+            text: 'Hochwertige Verweise, relevante Verzeichnisse und gepflegte Profile stärken die Glaubwürdigkeit Ihrer Website und damit ihr Ranking.',
+          },
+          {
+            title: 'Content-Strategie',
+            text: 'Wir planen und erstellen Inhalte, die zu Ihrer Zielgruppe und Ihren Keywords passen – von Blogbeiträgen bis zu Leistungsseiten.',
+          },
+          {
+            title: 'Monitoring und Reporting',
+            text: 'Wir beobachten die Entwicklung laufend, berichten verständlich über Fortschritte und passen die Maßnahmen an, wenn sich etwas verändert.',
           },
         ],
-        {
-          intro:
-            'Leitfäden und Hintergründe zu Sichtbarkeit, Performance und Barrierefreiheit – zum Einlesen vor dem ersten Gespräch.',
-        },
+        { columns: '2' },
       ),
-      await postFeed(ctx, {
-        categories: ['/aktuelles/blog'],
-        heading: 'Blog',
-        headingStyle: 'heading',
-        layout: 'carousel',
-        limit: 12,
-        link: ['/aktuelles', 'Neues von Achtender'],
-      }),
+      // Optional: a pricing block goes here when a service has packages.
+      await accordion(
+        ctx,
+        'Häufige Fragen',
+        [
+          {
+            title: 'Wie schnell wirkt Suchmaschinen-Optimierung?',
+            html: '<p>Technische Verbesserungen zeigen oft nach wenigen Wochen Wirkung. Inhaltliche Maßnahmen und der Aufbau von Verweisen brauchen meist mehrere Monate, wirken dafür aber nachhaltig.</p>',
+          },
+          {
+            title: 'Betreuen Sie auch Websites, die nicht von Ihnen sind?',
+            html: '<p>Ja. Wir starten mit einer Analyse der bestehenden Website und sagen Ihnen offen, was sich mit vertretbarem Aufwand verbessern lässt.</p>',
+          },
+          {
+            title: 'Was ist der Unterschied zwischen SEO und SEA?',
+            html: '<p>SEO verbessert Ihre Platzierung in den unbezahlten Suchergebnissen, SEA sind bezahlte Anzeigen, zum Beispiel über Google Ads. Beides lässt sich gut kombinieren.</p>',
+          },
+          // A link entry between the questions: leads to a resource instead of opening.
+          {
+            title: 'Wie sichtbar ist meine Website in ChatGPT & Co.?',
+            target:
+              '/aktuelles/blog/in-ki-suchen-gefunden-werden-wie-ihre-website-in-chatgpt-co-auftaucht',
+            meta: 'Blogartikel · mit 10-Minuten-Selbsttest',
+          },
+        ],
+        { structuredData: true },
+      ),
+      cta(),
+      await resources(
+        ctx,
+        'Weiterlesen',
+        DIGITAL_RESOURCES.filter((item) => item.meta?.includes('SEO')),
+      ),
     ],
   },
 

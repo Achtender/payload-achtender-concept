@@ -176,8 +176,8 @@ export interface Page {
         | MediaTextBlock
         | AccordionBlock
         | FeatureGridBlock
+        | ShowcaseCardsBlock
         | LinkListBlock
-        | ResourceListBlock
         | GalleryBlock
         | CollectionFeedBlock
         | CallToActionBlock
@@ -822,6 +822,10 @@ export interface TextBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional: eine Zeile mit Bildern unter dem Text, bündig mit der Textspalte. Ein Bild füllt die Breite, zwei stehen nebeneinander, ab drei in einem Raster. Die Reihenfolge lässt sich per Ziehen ändern.
+   */
+  images?: (number | Media)[] | null;
   tone?: ('none' | 'cream' | 'mint' | 'yellow' | 'dark') | null;
   /**
    * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
@@ -837,14 +841,22 @@ export interface TextBlock {
  */
 export interface AccordionBlock {
   /**
-   * Z. B. „Unsere Leistungen“, „So arbeiten wir“, „Häufige Fragen“
+   * Z. B. „Häufige Fragen“, „Weiterlesen“, „Wissen zum Nachlesen“
    */
   heading?: string | null;
+  /**
+   * Optional, steht unter der Überschrift.
+   */
+  intro?: string | null;
   items?:
     | {
+        /**
+         * Links führen direkt zu einer Seite, einem Beitrag, einer URL oder Datei, z. B. weiterführende Artikel.
+         */
+        type?: ('text' | 'link') | null;
         title: string;
         /**
-         * Optional, z. B. „Vollzeit | Schwäbisch Gmünd“.
+         * Optional, z. B. „Blogartikel · SEO“. Bei Dateien leer lassen: Typ und Größe werden ergänzt.
          */
         meta?: string | null;
         content?: {
@@ -893,12 +905,44 @@ export interface AccordionBlock {
               id?: string | null;
             }[]
           | null;
+        /**
+         * Optional, ein bis zwei Sätze.
+         */
+        description?: string | null;
+        /**
+         * Der Titel ist der Linktext.
+         */
+        link?: {
+          type?: ('reference' | 'custom' | 'file') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'projects';
+                value: number | Project;
+              } | null);
+          /**
+           * Z. B. https://…, /pfad/, mailto:… oder tel:…
+           */
+          url?: string | null;
+          /**
+           * Z. B. ein PDF zum Herunterladen.
+           */
+          file?: (number | null) | Media;
+        };
         id?: string | null;
       }[]
     | null;
   openFirst?: boolean | null;
   /**
-   * Gibt die Einträge als FAQPage-Daten (schema.org) aus.
+   * Gibt die Text-Einträge als FAQPage-Daten (schema.org) aus; Links nicht.
    */
   structuredData?: boolean | null;
   tone?: ('none' | 'cream' | 'mint') | null;
@@ -1236,29 +1280,26 @@ export interface FeatureGridBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ResourceListBlock".
+ * via the `definition` "ShowcaseCardsBlock".
  */
-export interface ResourceListBlock {
-  /**
-   * Z. B. „Ressourcen“, „Wissen zum Nachlesen“, „Downloads“
-   */
+export interface ShowcaseCardsBlock {
   heading?: string | null;
+  /**
+   * Optional, steht rechts neben der Überschrift.
+   */
   intro?: string | null;
+  /**
+   * Drei Karten stehen nebeneinander, zwei oder vier in zwei Spalten.
+   */
   items?:
     | {
+        /**
+         * Füllt die Fläche im Format 3:2 und wird dafür bei Bedarf beschnitten.
+         */
+        visual: number | Media;
         title: string;
-        /**
-         * Z. B. „Leitfaden · 4 Min.“. Bei Dateien leer lassen: Typ und Größe werden automatisch ergänzt.
-         */
-        meta?: string | null;
-        description?: string | null;
-        /**
-         * Optional. Wird als kleines Vorschaubild gezeigt.
-         */
-        image?: (number | null) | Media;
-        /**
-         * Seite, Beitrag, eigene URL oder Datei (z. B. PDF). Der Titel ist der Linktext.
-         */
+        text?: string | null;
+        enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom' | 'file') | null;
           newTab?: boolean | null;
@@ -1283,10 +1324,15 @@ export interface ResourceListBlock {
            * Z. B. ein PDF zum Herunterladen.
            */
           file?: (number | null) | Media;
+          label?: string | null;
         };
         id?: string | null;
       }[]
     | null;
+  /**
+   * Sichtbar, solange ein Bild lädt, und bei Bildern mit Transparenz.
+   */
+  panelTone?: ('muted' | 'cream' | 'mint') | null;
   tone?: ('none' | 'cream' | 'mint') | null;
   /**
    * Optional, z. B. „unser-team“ für Links auf /agentur/#unser-team
@@ -1294,7 +1340,7 @@ export interface ResourceListBlock {
   anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'resourceList';
+  blockType: 'showcaseCards';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2035,8 +2081,8 @@ export interface PagesSelect<T extends boolean = true> {
         mediaText?: T | MediaTextBlockSelect<T>;
         accordion?: T | AccordionBlockSelect<T>;
         featureGrid?: T | FeatureGridBlockSelect<T>;
+        showcaseCards?: T | ShowcaseCardsBlockSelect<T>;
         linkList?: T | LinkListBlockSelect<T>;
-        resourceList?: T | ResourceListBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         collectionFeed?: T | CollectionFeedBlockSelect<T>;
         callToAction?: T | CallToActionBlockSelect<T>;
@@ -2159,6 +2205,7 @@ export interface TextBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  images?: T;
   tone?: T;
   anchor?: T;
   id?: T;
@@ -2209,9 +2256,11 @@ export interface MediaTextBlockSelect<T extends boolean = true> {
  */
 export interface AccordionBlockSelect<T extends boolean = true> {
   heading?: T;
+  intro?: T;
   items?:
     | T
     | {
+        type?: T;
         title?: T;
         meta?: T;
         content?: T;
@@ -2229,6 +2278,16 @@ export interface AccordionBlockSelect<T extends boolean = true> {
                     label?: T;
                   };
               id?: T;
+            };
+        description?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              file?: T;
             };
         id?: T;
       };
@@ -2275,6 +2334,38 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShowcaseCardsBlock_select".
+ */
+export interface ShowcaseCardsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  items?:
+    | T
+    | {
+        visual?: T;
+        title?: T;
+        text?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              file?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  panelTone?: T;
+  tone?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LinkListBlock_select".
  */
 export interface LinkListBlockSelect<T extends boolean = true> {
@@ -2293,36 +2384,6 @@ export interface LinkListBlockSelect<T extends boolean = true> {
               url?: T;
               file?: T;
               label?: T;
-            };
-        id?: T;
-      };
-  tone?: T;
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ResourceListBlock_select".
- */
-export interface ResourceListBlockSelect<T extends boolean = true> {
-  heading?: T;
-  intro?: T;
-  items?:
-    | T
-    | {
-        title?: T;
-        meta?: T;
-        description?: T;
-        image?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              file?: T;
             };
         id?: T;
       };
@@ -3183,7 +3244,7 @@ export interface Footer {
       }[]
     | null;
   /**
-   * Formular für die Newsletteranmeldung (wird einzeilig dargestellt).
+   * Formular für die Newsletteranmeldung: optionaler Text, E-Mail-Feld und optionale Themenauswahl. Der Pfeil zum Absenden steht neben dem E-Mail-Feld.
    */
   newsletterForm?: (number | null) | Form;
   footerNav?:

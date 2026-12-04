@@ -54,9 +54,15 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const fields = form.fields ?? []
   const isCompact = appearance === 'compact'
+  // In the compact form the submit arrow sits right of the first email field.
+  const inlineSubmitIndex = isCompact
+    ? fields.findIndex((field) => field.blockType === 'email')
+    : -1
   // The contact form on achtender.com uses 24px bold labels and underlined fields,
-  // the newsletter form in the footer 20px bold labels and boxed fields.
-  const labelClass = cn('font-heading font-bold leading-[1.2]', isCompact ? 'text-xl' : 'text-2xl')
+  // the newsletter form in the footer small labels and boxed fields.
+  const labelClass = isCompact
+    ? 'text-sm font-strong leading-[1.2]'
+    : 'font-heading text-2xl font-bold leading-[1.2]'
   const compactFieldClass =
     'w-full min-w-0 rounded-[2px] border border-foreground/50 bg-white px-4 text-sm font-body text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-black disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive'
 
@@ -115,6 +121,31 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
     )
   }
 
+  const submitLabel =
+    status === 'loading' ? 'Wird gesendet …' : form.submitButtonLabel || 'Absenden'
+
+  const submitButton = (
+    <button
+      type="submit"
+      disabled={status === 'loading'}
+      className={cn(
+        'group flex shrink-0 items-center transition-colors disabled:opacity-50',
+        isCompact
+          ? 'size-12 justify-center rounded-[2px] bg-secondary text-foreground hover:bg-foreground hover:text-secondary'
+          : 'min-h-11 w-max rounded bg-primary px-4 text-sm font-strong text-primary-foreground hover:bg-primary/90',
+      )}
+    >
+      {isCompact ? (
+        <>
+          <ArrowIcon size={20} />
+          <span className="sr-only">{submitLabel}</span>
+        </>
+      ) : (
+        submitLabel
+      )}
+    </button>
+  )
+
   const errorText = (name: string) =>
     errors[name] ? (
       <p id={`${formId}-${name}-error`} className="text-sm text-destructive">
@@ -125,7 +156,10 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
   const renderField = (field: FormField, index: number) => {
     if (field.blockType === 'message') {
       return field.message ? (
-        <div key={field.id ?? index} className="col-span-12 text-sm">
+        <div
+          key={field.id ?? index}
+          className={cn('col-span-12', isCompact ? 'text-base' : 'text-sm')}
+        >
           <RichText data={field.message} />
         </div>
       ) : null
@@ -141,7 +175,7 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
       </>
     )
 
-    const wrapperClass = cn('col-span-12 flex flex-col', isCompact ? 'gap-3' : 'gap-4')
+    const wrapperClass = cn('col-span-12 flex flex-col', isCompact ? 'gap-2' : 'gap-4')
 
     switch (field.blockType) {
       case 'checkbox':
@@ -184,7 +218,8 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
             className="col-span-12 flex flex-col gap-3"
             aria-describedby={describedBy}
           >
-            <legend className={cn('mb-3', labelClass)}>{labelText}</legend>
+            {/* In the compact form the intro text explains the options, the legend is for screen readers. */}
+            <legend className={isCompact ? 'sr-only' : cn('mb-3', labelClass)}>{labelText}</legend>
             <Controller
               control={control}
               name={name}
@@ -286,23 +321,34 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
                 ? 'tel'
                 : undefined
 
+        const input = (
+          <Input
+            id={id}
+            type={type}
+            autoComplete={autoComplete}
+            className={isCompact ? cn(compactFieldClass, 'h-12') : undefined}
+            aria-invalid={Boolean(errors[name])}
+            aria-describedby={describedBy}
+            {...register(name, {
+              required: Boolean(required),
+              pattern: type === 'email' ? /^\S+@\S+\.\S+$/ : undefined,
+            })}
+          />
+        )
+
         return (
           <div key={field.id ?? index} className={wrapperClass} style={fieldWidth(field.width)}>
             <label htmlFor={id} className={labelClass}>
               {labelText}
             </label>
-            <Input
-              id={id}
-              type={type}
-              autoComplete={autoComplete}
-              className={isCompact ? cn(compactFieldClass, 'h-12') : undefined}
-              aria-invalid={Boolean(errors[name])}
-              aria-describedby={describedBy}
-              {...register(name, {
-                required: Boolean(required),
-                pattern: type === 'email' ? /^\S+@\S+\.\S+$/ : undefined,
-              })}
-            />
+            {index === inlineSubmitIndex ? (
+              <div className="flex flex-row items-center gap-3">
+                {input}
+                {submitButton}
+              </div>
+            ) : (
+              input
+            )}
             {errorText(name)}
           </div>
         )
@@ -310,16 +356,13 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
     }
   }
 
-  const submitLabel =
-    status === 'loading' ? 'Wird gesendet …' : form.submitButtonLabel || 'Absenden'
-
   return (
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
       className={cn(
         'relative grid grid-cols-12',
-        isCompact ? 'gap-x-3 gap-y-6 pr-12 sm:gap-x-6 sm:pr-14' : 'gap-x-6 gap-y-5',
+        isCompact ? 'gap-x-3 gap-y-5 sm:gap-x-6' : 'gap-x-6 gap-y-5',
         className,
       )}
     >
@@ -336,39 +379,19 @@ export function FormRenderer({ form, appearance = 'default', className }: Props)
         />
       </div>
 
-      <div
-        className={cn(
-          'col-span-12',
-          isCompact ? 'absolute right-0 top-[2.375rem]' : 'flex flex-col gap-3',
-        )}
-      >
-        <button
-          type="submit"
-          disabled={status === 'loading'}
-          className={cn(
-            'group flex items-center transition-colors disabled:opacity-50',
-            isCompact
-              ? 'size-11 justify-center rounded-[2px] bg-secondary text-foreground hover:bg-foreground hover:text-secondary'
-              : 'min-h-11 w-max rounded bg-primary px-4 text-sm font-strong text-primary-foreground hover:bg-primary/90',
-          )}
-        >
-          {isCompact ? (
-            <>
-              <ArrowIcon size={20} />
-              <span className="sr-only">{submitLabel}</span>
-            </>
-          ) : (
-            submitLabel
-          )}
-        </button>
+      {/* Only rendered when there is something in it: an empty row would add a grid gap. */}
+      {inlineSubmitIndex < 0 || status === 'error' ? (
+        <div className="col-span-12 flex flex-col gap-3">
+          {inlineSubmitIndex < 0 ? submitButton : null}
 
-        {status === 'error' ? (
-          <p role="alert" className="text-sm text-destructive">
-            Das hat leider nicht geklappt. Bitte versuchen Sie es später erneut oder schreiben Sie
-            uns direkt eine E-Mail.
-          </p>
-        ) : null}
-      </div>
+          {status === 'error' ? (
+            <p role="alert" className="text-sm text-destructive">
+              Das hat leider nicht geklappt. Bitte versuchen Sie es später erneut oder schreiben Sie
+              uns direkt eine E-Mail.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </form>
   )
 }

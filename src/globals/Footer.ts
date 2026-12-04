@@ -20,7 +20,8 @@ export const Footer: GlobalConfig = {
       label: 'Newsletter-Formular',
       relationTo: 'forms',
       admin: {
-        description: 'Formular für die Newsletteranmeldung (wird einzeilig dargestellt).',
+        description:
+          'Formular für die Newsletteranmeldung: optionaler Text, E-Mail-Feld und optionale Themenauswahl. Der Pfeil zum Absenden steht neben dem E-Mail-Feld.',
       },
     },
     linkArray({ name: 'footerNav', label: 'Navigation', maxRows: 6 }),
